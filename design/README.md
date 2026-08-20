@@ -12,7 +12,6 @@ design/
     illustrations/  full-res illustration masters
     anime/          anime-styled variants
     reference/      source photographs for the cutouts
-  cutout/         Swift tools for masking a subject out of a photo
 ```
 
 ## Building
@@ -45,15 +44,13 @@ it.
 
 ## Cutouts
 
-`design/cutout/` holds two Swift tools built on Vision:
+Parker's and Shawn's portraits are photographs masked to transparent PNGs. The
+tooling is **not** in this repo — it's general-purpose and lives as a Claude
+skill at `~/.claude/skills/photo-subject-cutout/`, so it's usable from any
+project. That skill documents the whole pipeline, including the shadow-lift
+trick that was needed here: Shawn's black t-shirt against the black car is
+near-identical pixels, so segmentation lost her shoulder and torso until it was
+run against a gamma-lifted copy of the frame.
 
-- `cutout.swift` — foreground instance mask. Good when the subject is clearly
-  the foreground; on Shawn's photo it grabbed the whole car.
-- `person.swift` — person segmentation. Isolates people specifically, but
-  excludes anything they're holding (Shawn's helmet had to be merged back in).
-
-Shawn's shot needed one extra step worth remembering: her black t-shirt and
-the black car are near-identical pixels, so segmentation lost her shoulder and
-torso. Running it against a shadow-lifted copy of the frame (gamma ~0.32)
-makes that edge legible; the resulting mask is then applied to the untouched
-pixels.
+Source photographs are kept in `design/art/reference/`, so the cutouts can be
+regenerated.

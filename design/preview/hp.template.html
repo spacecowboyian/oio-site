@@ -127,10 +127,19 @@ p{margin:0}
   border-top:1px solid rgba(154,144,131,.25);
   padding:clamp(1.25rem,4vw,2.5rem) clamp(1.5rem,5vw,3rem)}
 @media (min-width:52.01rem){
+  /* Full-bleed inside the column: no padding of its own, so the table runs
+     edge to edge from the hero's midline to its right edge. Top-aligned
+     rather than centred -- the results are the first thing in the column,
+     and the panel simply runs out of content before it runs out of height.
+     Label and action row carry their own padding so only the table is flush. */
   .hero-board{position:absolute;top:0;bottom:0;right:0;left:50%;margin-top:0;
     border-top:0;border-left:1px solid rgba(154,144,131,.25);
-    display:flex;flex-direction:column;justify-content:center}
+    display:flex;flex-direction:column;justify-content:flex-start;padding:0}
 }
+.hero-board .board-label{font-family:var(--mono);font-size:var(--caption);
+  text-transform:uppercase;letter-spacing:.1em;color:var(--steel-light);
+  padding:1.1rem 1rem .55rem}
+.hero-board .board-actions{display:flex;gap:1rem;flex-wrap:wrap;padding:1.25rem 1rem}
 .board{overflow-x:auto}
 .board table{width:100%;border-collapse:separate;border-spacing:0 2px;min-width:22rem}
 .board caption{background:rgba(0,0,0,.28);color:var(--white);font-weight:700;
@@ -140,8 +149,10 @@ p{margin:0}
   padding:.35rem .75rem .75rem;text-align:right}
 .board th:first-child{text-align:left}
 .board th.total{color:var(--white)}
+/* Times read at the same size as the driver names -- they are the point of
+   the board, and at caption size they lost to the names beside them. */
 .board td{background:rgba(32,30,28,.45);padding:.85rem .75rem;font-family:var(--mono);
-  font-variant-numeric:tabular-nums;text-align:right;font-size:var(--caption);
+  font-variant-numeric:tabular-nums;text-align:right;font-size:var(--h6);
   font-weight:700;color:var(--white);white-space:nowrap}
 .board td.who{text-align:left;font-family:var(--lead);text-transform:uppercase;font-size:var(--h6)}
 .board td.who small{display:block;font-family:var(--mono);font-size:var(--caption);
@@ -151,8 +162,8 @@ p{margin:0}
 .board .cone{color:var(--steel-light);font-weight:700;white-space:nowrap}
 .board .cone svg{display:inline-block;vertical-align:-.12em;margin-left:.25em}
 .board .fastest{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-top:2px;
-  padding:.7rem .75rem;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:var(--caption);
-  text-transform:uppercase;color:var(--steel-light);letter-spacing:.06em}
+  padding:.7rem .75rem;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:var(--h6);
+  text-transform:uppercase;color:var(--steel-light);letter-spacing:.04em}
 .board .fastest span{color:var(--spark);font-weight:700}
 .board .fastest b{margin-left:auto;color:var(--spark);font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:30rem){
@@ -165,7 +176,7 @@ p{margin:0}
   .board td{background:none;padding:0;text-align:left;white-space:normal}
   .board td.who{font-size:var(--h6);margin-bottom:.55rem}
   .board td.total{display:inline-block;background:rgba(50,45,38,.55);padding:.3rem .5rem;
-    font-size:var(--body);white-space:nowrap}
+    font-size:var(--h6);white-space:nowrap}
   .board td:last-child{display:inline-block;margin-left:.6rem;color:var(--steel-light)}
   .board .fastest{flex-direction:column;align-items:flex-start;gap:.2rem}
   .board .fastest b{margin-left:0}
@@ -284,7 +295,8 @@ p{margin:0}
   </div>
 </section>
 
-<div class="hero-board" aria-label="Last result">
+<div class="hero-board" aria-label="Most recent racing results">
+  <p class="board-label">Most recent racing results</p>
   <div class="board">
     <table>
       <caption>KCR RallyCross Event 6</caption>
@@ -302,7 +314,7 @@ p{margin:0}
     </table>
     <p class="fastest"><span>Fastest run</span> Ryan &middot; MGB-GTS <b>38.454</b></p>
   </div>
-  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem">
+  <div class="board-actions">
     <a class="btn btn-ghost" href="#0">Full results</a>
     <a class="btn btn-ghost" href="#0">Watch the recap</a>
   </div>
