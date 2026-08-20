@@ -1,0 +1,383 @@
+<title>OIO Racing Homepage</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* =========================================================
+   Apex, applied. Values copied from oio-apex/packages/tokens, never
+   re-derived. The board block is measured off a real Remotion render of
+   LeaderboardVerticalLower. Apex is dark and has no light ground, so this
+   page is deliberately single-theme and paints its own ground.
+   ========================================================= */
+:root{
+  --surface:#161412; --surface-2:#1e1b18; --black:#000000; --white:#ffffff;
+  --steel-light:#9a9083; --steel:#6b6355; --line:#3a342c; --spark:#f5c200;
+  --lead:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+  --caption:.75rem; --body:1rem; --h6:1.125rem; --h5:1.375rem;
+  --h4:1.75rem; --h3:2.25rem; --h2:2.875rem; --h1:3.625rem;
+  /* the site column: past this the design stops growing and centres */
+  --column:1440px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface);color:var(--white);font-family:var(--lead);
+  font-size:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
+:where(i,em,cite,address){font-style:normal}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,h4{font-weight:700;text-transform:uppercase;margin:0;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:2px solid var(--spark);outline-offset:2px}
+
+.page{max-width:var(--column);margin-inline:auto}
+.eyebrow{font-family:var(--mono);font-size:var(--caption);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--steel-light)}
+
+.shot{position:relative;overflow:hidden;background:var(--black)}
+.shot img,.shot video{width:100%;height:100%;object-fit:cover;
+  filter:contrast(1.14) saturate(.7) brightness(.74)}
+.shot::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(22,20,18,.55) 0%,rgba(22,20,18,.1) 38%,rgba(22,20,18,.88) 100%)}
+.shot > .on-shot{position:absolute;inset:0;z-index:2;display:flex}
+
+.clabel{display:inline-flex;font-weight:700;text-transform:uppercase;
+  font-size:var(--caption);letter-spacing:.04em}
+.clabel .box{background:var(--white);color:var(--black);padding:.32em .55em}
+.clabel .plain{color:var(--white);padding:.32em .55em}
+
+.btn{display:inline-block;font-weight:700;text-transform:uppercase;text-decoration:none;
+  font-size:var(--caption);letter-spacing:.08em;padding:.9rem 1.6rem;border:1px solid}
+.btn-spark{background:var(--spark);border-color:var(--spark);color:var(--black)}
+.btn-ghost{background:transparent;border-color:var(--steel-light);color:var(--white)}
+
+.nav{display:flex;align-items:center;gap:1.5rem;padding:1rem clamp(1rem,4vw,3rem);
+  border-bottom:1px solid var(--line);background:var(--surface);position:relative;z-index:3}
+.disc{--d:36px;width:var(--d);height:var(--d);border-radius:50%;background:var(--white);
+  color:var(--black);display:grid;place-items:center;font-weight:700;
+  font-size:calc(.36 * var(--d));letter-spacing:.02em;flex:none}
+.nav ul{display:flex;gap:1.5rem;list-style:none;margin:0;padding:0;font-size:var(--caption);
+  text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.nav li{color:var(--steel-light);min-height:44px;display:flex;align-items:center}
+.nav .on{color:var(--white)}
+.nav .right{margin-left:auto;font-family:var(--mono);font-size:var(--caption);
+  color:var(--steel-light);text-transform:uppercase}
+@media (max-width:44rem){.nav ul{display:none}}
+
+/* ---- 1. hero ---------------------------------------------------------- */
+/* hero-wrap, not .hero itself, is what the board anchors to -- .hero keeps
+   overflow:hidden (needed to crop the video) and a fixed height, so an
+   absolutely-positioned child can't escape it to sit below on mobile. The
+   wrap has no overflow clipping, so the board's mobile static flow can push
+   the wrap's own height past the hero's. */
+.hero-wrap{position:relative}
+.hero{height:min(88vh,46rem);position:relative}
+/* A second, hero-only scrim under the shared one, solid for the bottom
+   stretch rather than capping at 88% -- the video should finish AS the
+   ground colour, not fade toward it and stop short, so there is no seam
+   where the frame ends and the next section's background begins. */
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(22,20,18,0) 55%,var(--surface) 100%)}
+.hero .on-shot{flex-direction:column;justify-content:flex-end;padding:clamp(1.5rem,5vw,4rem);
+  background:linear-gradient(20deg,rgba(22,20,18,.9) 0%,rgba(22,20,18,.35) 48%,rgba(22,20,18,0) 80%)}
+/* Constrained to the left column on desktop so nothing here -- the Team
+   heading's rule included -- ever runs behind the board on the right. Below
+   that width the board has already dropped out of the hero entirely (it
+   flows below as its own block), so the left column can have the hero back. */
+@media (min-width:52.01rem){.hero .on-shot{max-width:50%}}
+.hero .kicker{font-family:var(--mono);font-size:var(--caption);text-transform:uppercase;
+  color:var(--spark);letter-spacing:.1em;line-height:1.1}
+/* Optical left alignment with the label above. Both boxes already start at the
+   same x; the display "F" simply carries a bigger left side bearing than the
+   mono label does (measured 6.9px vs 0.69px at a 100px rendered size), so the
+   headline reads as indented. The compensation is in em, not px, because the
+   size is a clamp and a fixed nudge would only be right at one width. */
+.hero h1{font-size:clamp(2.5rem,10vw,6.25rem);line-height:.9;letter-spacing:.01em;
+  margin:.25rem 0 1.5rem;max-width:12ch;margin-left:-.062em}
+/* The 10vw side of that clamp was tuned against a full-bleed hero. Now that
+   the board owns the right half, the left column is ~40% of the viewport,
+   not ~100%, so the same vw figure runs the words out of room -- "Find your"
+   wraps letter group by letter group instead of breaking once at the <br>.
+   Halving the vw term keeps it fluid but sized to the column it actually has. */
+@media (min-width:52.01rem){.hero h1{font-size:clamp(2.5rem,5vw,4.75rem)}}
+.hero h1 .apex{color:var(--spark)}
+.hero .row{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.hero .loopmark{position:absolute;right:clamp(1.5rem,5vw,4rem);top:clamp(1.5rem,5vw,4rem);
+  font-family:var(--mono);font-size:var(--caption);color:var(--steel-light);
+  text-transform:uppercase;z-index:2}
+@media (max-width:44rem){.hero .loopmark{display:none}}
+
+/* ---- 2. last result -- a broadcast-graphics overlay docked to the right
+   edge of the hero. Full-bleed WITHIN that column: flush to the hero's own
+   right edge, full height of the hero (top:0 to bottom:0), no card margin
+   around it -- it just IS the right half of the hero. Headline and CTAs stay
+   exactly where they were, bottom-left, untouched: the two never compete for
+   the same space because they never share the same horizontal half.
+   Glass, not flat opacity -- a blurred, tinted background (backdrop-filter)
+   rather than plain transparency, because opacity alone over moving footage
+   makes text swim; the blur settles the video into soft motion behind sharp
+   numbers. Every layer that used to be flat black (caption bar, column
+   headers, row fills, the total column, the fastest-run strip) is now a
+   translucent version of the same colour, so the video reads through the
+   whole board, not just around its edges.
+   Below the breakpoint there is no spare width for a docked side column, so
+   it drops back to a plain full-width block sitting below the hero instead
+   of overlapping it. */
+.hero-board{position:static;margin-top:1px;z-index:3;
+  background:rgba(22,20,18,.55);backdrop-filter:blur(14px) saturate(1.15);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  border-top:1px solid rgba(154,144,131,.25);
+  padding:clamp(1.25rem,4vw,2.5rem) clamp(1.5rem,5vw,3rem)}
+@media (min-width:52.01rem){
+  .hero-board{position:absolute;top:0;bottom:0;right:0;left:50%;margin-top:0;
+    border-top:0;border-left:1px solid rgba(154,144,131,.25);
+    display:flex;flex-direction:column;justify-content:center}
+}
+.board{overflow-x:auto}
+.board table{width:100%;border-collapse:separate;border-spacing:0 2px;min-width:22rem}
+.board caption{background:rgba(0,0,0,.28);color:var(--white);font-weight:700;
+  text-transform:uppercase;font-size:var(--h6);padding:.75rem 0 .5rem;caption-side:top}
+.board th{background:rgba(0,0,0,.28);color:var(--steel-light);font-family:var(--mono);
+  font-size:var(--caption);text-transform:uppercase;font-weight:400;
+  padding:.35rem .75rem .75rem;text-align:right}
+.board th:first-child{text-align:left}
+.board th.total{color:var(--white)}
+.board td{background:rgba(32,30,28,.45);padding:.85rem .75rem;font-family:var(--mono);
+  font-variant-numeric:tabular-nums;text-align:right;font-size:var(--caption);
+  font-weight:700;color:var(--white);white-space:nowrap}
+.board td.who{text-align:left;font-family:var(--lead);text-transform:uppercase;font-size:var(--h6)}
+.board td.who small{display:block;font-family:var(--mono);font-size:var(--caption);
+  font-weight:400;color:var(--steel-light);letter-spacing:.04em}
+.board td.total{background:rgba(50,45,38,.55)}
+.board .grp{font-weight:700;letter-spacing:.06em;margin-right:.4em;color:var(--steel-light)}
+.board .cone{color:var(--steel-light);font-weight:700;white-space:nowrap}
+.board .cone svg{display:inline-block;vertical-align:-.12em;margin-left:.25em}
+.board .fastest{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-top:2px;
+  padding:.7rem .75rem;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:var(--caption);
+  text-transform:uppercase;color:var(--steel-light);letter-spacing:.06em}
+.board .fastest span{color:var(--spark);font-weight:700}
+.board .fastest b{margin-left:auto;color:var(--spark);font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:30rem){
+  .board{overflow-x:visible}
+  .board table{min-width:0;border-spacing:0}
+  .board caption{text-align:left;padding:.75rem .85rem .5rem}
+  .board thead{display:none}
+  .board tbody,.board tr,.board td{display:block}
+  .board tr{background:rgba(32,30,28,.45);padding:.8rem .85rem;margin-bottom:2px}
+  .board td{background:none;padding:0;text-align:left;white-space:normal}
+  .board td.who{font-size:var(--h6);margin-bottom:.55rem}
+  .board td.total{display:inline-block;background:rgba(50,45,38,.55);padding:.3rem .5rem;
+    font-size:var(--body);white-space:nowrap}
+  .board td:last-child{display:inline-block;margin-left:.6rem;color:var(--steel-light)}
+  .board .fastest{flex-direction:column;align-items:flex-start;gap:.2rem}
+  .board .fastest b{margin-left:0}
+}
+
+/* ---- 3. the drivers ----------------------------------------------------
+   The homepage shows three cards only -- the full nine live on the roster
+   page, linked below the grid. Card mechanics here are the same component as
+   that page: clip left/right on hover but never the top (clip-path, since a
+   plain overflow:hidden clips BOTH axes the moment either one isn't
+   visible), Ryan reading taller on purpose (his stage fills edge to edge,
+   Ian and Richard sit at 90% with headroom), growth anchored at the image's
+   own bottom edge so it never opens a gap there, and -- new here -- the bio
+   is always visible on desktop but hidden until tap on touch (hover:none is
+   the real signal for that, not a width guess), opening with a real height
+   animation (grid-template-rows 0fr->1fr) timed to match the illustration's
+   own growth so the card reads as opening, not two unrelated things
+   happening near each other. */
+/* Pulled up to overlap the tail of the hero rather than sitting a full
+   padding-height below it -- the hero's own ::after already fades the video
+   to solid var(--surface) well before its bottom edge, so the overlap lands
+   on what already reads as flat ground, not on visible footage. position:
+   relative + z-index puts it above the hero-wrap stack (which would
+   otherwise win on DOM order alone once they overlap). */
+.drivers{position:relative;z-index:4;margin-top:clamp(-4rem,-7vw,-2.5rem);
+  padding:clamp(2.5rem,6vw,4rem) clamp(1rem,4vw,3rem) clamp(3rem,6vw,4.5rem);
+  border-bottom:1px solid var(--line)}
+.drivers .head{border-bottom:1px solid var(--line);padding-bottom:.75rem;margin-bottom:clamp(1.25rem,3vw,2rem)}
+.drivers .head h2{font-size:var(--h6);letter-spacing:-.01em}
+.roster{display:grid;gap:clamp(1.25rem,2.5vw,2rem);
+  grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr))}
+.roster-more{display:flex;justify-content:flex-end;margin-top:clamp(1.5rem,3vw,2rem)}
+.card{position:relative;background:var(--surface-2);border:1px solid var(--line);border-top:0;
+  display:flex;flex-direction:column;transition:border-color .35s ease,background .35s ease}
+/* The card's own top edge fades into the page background instead of a hard
+   border line -- the border-top is dropped above, and this gradient stands
+   in for it, so the box reads as emerging from the surface rather than
+   sitting in a rectangle on top of it. */
+.card::before{content:"";position:absolute;left:-1px;right:-1px;top:0;
+  height:clamp(2rem,6vw,3.5rem);background:linear-gradient(180deg,var(--surface) 0%,rgba(22,20,18,0) 100%);
+  pointer-events:none;z-index:0}
+/* z-index:1 keeps the illustration (and its hover grow, which climbs right
+   past this same top edge via the stage's own unclipped-top clip-path)
+   stacked above the fade -- the fade is behind it, not a veil over it. */
+.card .stage{position:relative;z-index:1;height:clamp(13rem,20vw,17rem);display:flex;
+  align-items:flex-end;justify-content:center;
+  clip-path:inset(-50vh 0 0 0)}
+.card .stage img{width:auto;height:90%;object-fit:contain;
+  transform-origin:bottom center;
+  transition:transform .38s cubic-bezier(.2,.7,.3,1), filter .38s ease;
+  filter:none}
+.card.tallest .stage img{height:100%}
+.card .body{padding:1.25rem 1.4rem 1.5rem;display:grid;gap:.45rem;
+  border-top:1px solid var(--line)}
+.card h3{font-size:var(--h5);letter-spacing:.01em}
+.card .role{font-family:var(--mono);font-size:var(--caption);color:var(--steel-light);
+  text-transform:uppercase;letter-spacing:.06em}
+.card p{font-size:var(--caption);color:var(--steel-light)}
+.card .bio{opacity:1}
+@media (hover:none){
+  .card .bio{opacity:0;transition:opacity .3s ease}
+  .card:hover .bio,.card:focus-within .bio{opacity:1}
+  .card .bio-wrap{display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows .38s cubic-bezier(.2,.7,.3,1)}
+  .card:hover .bio-wrap,.card:focus-within .bio-wrap{grid-template-rows:1fr}
+  .card .bio-wrap .bio{min-height:0;overflow:hidden}
+}
+.card:hover,.card:focus-within{z-index:5;border-color:var(--steel);background:#221f1b}
+.card:hover .stage img,.card:focus-within .stage img{transform:scale(1.34);
+  filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))}
+
+@media (prefers-reduced-motion:reduce){
+  .card .stage img{transition:none}
+  .card:hover .stage img,.card:focus-within .stage img{transform:none}
+}
+
+/* ---- 4 & 5. full-bleed bands ------------------------------------------ */
+.band{height:min(70vh,34rem)}
+.band .on-shot{align-items:center;padding:clamp(1.5rem,5vw,4rem);
+  background:linear-gradient(90deg,rgba(22,20,18,.94) 0%,rgba(22,20,18,.62) 42%,rgba(22,20,18,0) 78%)}
+.band.right .on-shot{justify-content:flex-end;text-align:right;
+  background:linear-gradient(270deg,rgba(22,20,18,.94) 0%,rgba(22,20,18,.62) 42%,rgba(22,20,18,0) 78%)}
+.band .col{max-width:34rem;display:grid;gap:1rem;justify-items:start}
+.band.right .col{justify-items:end}
+.band h2{font-size:clamp(1.75rem,5vw,var(--h2));line-height:1.02}
+.band p{color:var(--steel-light)}
+.foot{padding:clamp(2rem,5vw,3rem) clamp(1rem,4vw,3rem);border-top:1px solid var(--line);
+  display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
+.foot .right{margin-left:auto;font-family:var(--mono);font-size:var(--caption);
+  color:var(--steel-light);text-transform:uppercase}
+</style>
+
+<main>
+<div class="page">
+<nav class="nav" aria-label="Site navigation mock">
+  <span class="disc">OIO</span>
+  <ul><li class="on">Home</li><li>Videos</li><li>Cars</li><li>Schedule</li><li>Merch</li><li>Sponsors</li></ul>
+  <span class="right">@oioracing</span>
+</nav>
+
+<div class="hero-wrap">
+<section class="shot hero" aria-label="Hero">
+  <video autoplay muted loop playsinline poster="__IMG:hero-mgb-overhead__"
+         aria-label="Looping rallycross footage from KCRX">
+    <source src="__VID:loop-proxy__" type="video/mp4">
+  </video>
+  <span class="loopmark">8.4s loop &middot; muted</span>
+
+  <div class="on-shot">
+    <p class="kicker">Outside Inside Outside</p>
+    <h1>Find your<br>own <span class="apex">apex</span></h1>
+    <div class="row">
+      <a class="btn btn-spark" href="#0">Take the ride</a>
+      <a class="btn btn-ghost" href="#0">Latest episode</a>
+    </div>
+  </div>
+</section>
+
+<div class="hero-board" aria-label="Last result">
+  <div class="board">
+    <table>
+      <caption>KCR RallyCross Event 6</caption>
+      <thead><tr><th scope="col">Driver</th><th scope="col" class="total">Total</th><th scope="col">Diff</th></tr></thead>
+      <tbody>
+        <tr><td class="who">Miles <small><span class="grp">MF &middot; 1st of 1</span> Fitty Cent</small></td>
+            <td class="total">6:42.600</td><td></td></tr>
+        <tr><td class="who">Hudson <small><span class="grp">Novice &middot; 1st of 3</span> Fitty Cent</small></td>
+            <td class="total">6:47.325</td><td>+4.725</td></tr>
+        <tr><td class="who">Ryan <small><span class="grp">MR &middot; 1st of 3</span> MGB-GTS</small></td>
+            <td class="total">6:52.326 <span class="cone">2<svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M4.5 0 9 11H0z" fill="currentColor"/></svg></span></td><td>+9.726</td></tr>
+        <tr><td class="who">Ian <small><span class="grp">MR &middot; 2nd of 3</span> MGB-GTS</small></td>
+            <td class="total">6:58.965</td><td>+16.365</td></tr>
+      </tbody>
+    </table>
+    <p class="fastest"><span>Fastest run</span> Ryan &middot; MGB-GTS <b>38.454</b></p>
+  </div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.25rem">
+    <a class="btn btn-ghost" href="#0">Full results</a>
+    <a class="btn btn-ghost" href="#0">Watch the recap</a>
+  </div>
+</div>
+</div>
+
+<section class="drivers" aria-label="Team">
+  <div class="head"><h2>The Team</h2></div>
+  <div class="roster">
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:ill-ian__" alt="Illustration of Ian"></div>
+      <div class="body">
+        <h3>Ian</h3>
+        <p class="role">Rev. Rod Knox &middot; Videographer</p>
+        <div class="bio-wrap"><p class="bio">Shadetree mechanic who learns as he goes, and the butt of most of the
+        jokes. Shoots it, edits it, posts it, races it. Seven cars in various
+        states of apart.</p></div>
+      </div>
+    </article>
+
+    <article class="card tallest" tabindex="0">
+      <div class="stage"><img src="__IMG:ill-ryan__" alt="Illustration of Ryan"></div>
+      <div class="body">
+        <h3>Ryan</h3>
+        <p class="role">RD &middot; Lead mechanic</p>
+        <div class="bio-wrap"><p class="bio">Fellow Fit believer, Gambler 500 veteran, and the one who actually
+        fixes things. Runs the orange MGB GT-S and a heavily modified Fit, with a
+        1UZ going into an AE86 for a national rallycross push.</p></div>
+      </div>
+    </article>
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:ill-richard__" alt="Illustration of Richard"></div>
+      <div class="body">
+        <h3>Richard</h3>
+        <p class="role">Just Richard &middot; Wrench</p>
+        <div class="bio-wrap"><p class="bio">A consummate racer, a Tercel enthusiast, and never far from a
+        spanner. Campaigns a JDM right-hand-drive ST205 Celica, all-wheel drive,
+        with a 4A-G going into a Starlet next.</p></div>
+      </div>
+    </article>
+
+  </div>
+  <div class="roster-more">
+    <a class="btn btn-ghost" href="https://claude.ai/code/artifact/ba0ca585-5eb3-4bc7-b74d-df6d23b27d90">Full Roster</a>
+  </div>
+</section>
+
+<section class="shot band right" aria-label="The builds">
+  <img src="__IMG:garage-weld__" alt="Welding a new floor pan into the MGB shell">
+  <div class="on-shot"><div class="col">
+    <p class="eyebrow">The builds</p>
+    <h2>Everything you see race here got fixed here first</h2>
+    <p>Floor pans, roll bars, spare boxes of the wrong bolts. The build is half
+    the channel.</p>
+    <a class="btn btn-ghost" href="#0">See the cars</a>
+  </div></div>
+</section>
+
+<section class="shot band" aria-label="Sponsorship">
+  <img src="__IMG:mgb-side-dust__" alt="The MGB GT-S sliding past a cone in a cloud of dust">
+  <div class="on-shot"><div class="col">
+    <p class="eyebrow">Sponsorship</p>
+    <h2>Put your name on a car that actually gets driven</h2>
+    <p>On-car placement, video integration, event days. Small budgets welcome,
+    that is rather the point.</p>
+    <a class="btn btn-ghost" href="#0">Talk to us</a>
+  </div></div>
+</section>
+
+<div class="foot">
+  <span class="disc">OIO</span>
+  <span class="eyebrow">Outside Inside Outside Racing &middot; Kansas City</span>
+  <span class="right">YouTube &middot; Instagram &middot; Facebook</span>
+</div>
+</div>
+</main>

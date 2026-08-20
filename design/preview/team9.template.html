@@ -1,0 +1,261 @@
+<title>OIO Team Roster</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --surface:#161412; --surface-2:#1e1b18; --black:#000000; --white:#ffffff;
+  --steel-light:#9a9083; --steel:#6b6355; --line:#3a342c; --spark:#f5c200;
+  --rally-orange:#f2660c;
+  --lead:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+  --caption:.75rem; --body:1rem; --h6:1.125rem; --h5:1.375rem; --h4:1.75rem;
+  --column:1440px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--white);font-family:var(--lead);
+  font-size:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
+:where(i,em,cite,address){font-style:normal}
+img{display:block;max-width:100%}
+h1,h2,h3{font-weight:700;text-transform:uppercase;margin:0;text-wrap:balance}
+p{margin:0}
+.page{max-width:var(--column);margin-inline:auto}
+.eyebrow{font-family:var(--mono);font-size:var(--caption);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--steel-light)}
+
+/* ---- verbatim from the homepage's team section --------------------- */
+.drivers{padding:clamp(5rem,10vw,8rem) clamp(1rem,4vw,3rem) clamp(3rem,6vw,4.5rem)}
+.drivers .head{border-bottom:1px solid var(--line);padding-bottom:.75rem;margin-bottom:clamp(3rem,7vw,5rem)}
+.drivers .head h2{font-size:var(--h6);letter-spacing:-.01em}
+/* Fixed 3-column grid, not auto-fit -- this is the full roster page, and it
+   should read as one deliberate 3x3 sheet even on an ultrawide monitor
+   rather than stretching out to more columns just because there's room.
+   Below 40rem there isn't room for three comfortably, so it drops straight
+   to a single column rather than squeezing an awkward middle state. */
+.roster{display:grid;gap:clamp(1.25rem,2.5vw,2rem);
+  grid-template-columns:repeat(3,1fr)}
+@media (max-width:40rem){
+  .roster{grid-template-columns:1fr}
+}
+.card{position:relative;background:var(--surface-2);border:1px solid var(--line);
+  display:flex;flex-direction:column;transition:border-color .35s ease,background .35s ease}
+/* Growth on hover should crop in at the sides while still climbing out the
+   top -- a plain overflow:hidden can't do half a job like that (CSS forces
+   the OTHER axis to clip too the moment either overflow-x or overflow-y
+   stops being visible). clip-path sidesteps that: the left/right edges are
+   fixed exactly at the stage's own bounds, and the top inset is a large
+   negative number, meaning "don't clip up here at all". */
+.card .stage{position:relative;height:clamp(13rem,20vw,17rem);display:flex;
+  align-items:flex-end;justify-content:center;
+  clip-path:inset(-50vh 0 0 0)}
+.card .stage img{width:auto;height:90%;object-fit:contain;
+  transform-origin:bottom center;
+  transition:transform .38s cubic-bezier(.2,.7,.3,1), filter .38s ease;
+  filter:none}
+.card.tallest .stage img{height:100%}
+/* ---- popout: photo card that behaves like the drawn ones ---------------
+   Three layers. .bg is the location photo, duotoned over the brand colour
+   and faded back so it reads as backdrop, clipped on all four sides by its
+   own overflow:hidden -- the place stays in its box. .cutout is the subject
+   himself, masked out of that same photo to a transparent PNG, sitting on
+   top in hard grayscale so he separates from the muted ground behind him.
+   Alignment is baked into the assets, not the CSS: both layers are exported
+   at identical dimensions from the identical frame, so the same object-fit
+   and object-position land the cutout exactly over his own faded self in
+   the backdrop -- no measuring, and nothing to drift when the box resizes.
+   On hover he does what the illustrations do: grows from his own bottom
+   edge and climbs past the top of the frame (the stage's shared
+   clip-path:inset(-50vh 0 0 0) is inherited here, unclipped up top), while
+   both layers resolve from duotone to full colour. Because he's a real
+   photo rather than flat art, the grow is smaller than the illustrations'
+   1.34 -- big enough to read as a pop, not so big it goes soft. */
+.card.popout .stage .bg{position:absolute;inset:0;overflow:hidden;z-index:0;
+  opacity:var(--bg-fade,.5);transition:opacity .6s ease}
+.card.popout .stage .bg img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:var(--crop-pos,50% 50%)}
+.card.popout .stage .bg > img{filter:none}
+.card.popout .stage .bg .duo{position:absolute;inset:0;background:var(--duo,var(--spark));
+  isolation:isolate;transition:opacity .6s ease}
+.card.popout .stage .bg .duo img{filter:grayscale(1) contrast(1.3) brightness(.96);
+  mix-blend-mode:multiply}
+.card.popout .stage .cutout{position:absolute;inset:0;z-index:1;
+  width:100%;height:100%;object-fit:cover;object-position:var(--crop-pos,50% 50%);
+  transform-origin:var(--pop-origin,52.5% 100%);
+  filter:grayscale(1) contrast(1.35) brightness(.98);
+  transition:transform .42s cubic-bezier(.2,.7,.3,1), filter .6s ease}
+.card.popout:hover .stage .bg,.card.popout:focus-within .stage .bg{opacity:1}
+.card.popout:hover .stage .bg .duo,.card.popout:focus-within .stage .bg .duo{opacity:0}
+.card.popout:hover .stage .cutout,.card.popout:focus-within .stage .cutout{
+  transform:scale(var(--pop-scale,1.45));
+  filter:grayscale(0) contrast(1.05) drop-shadow(0 24px 30px rgba(0,0,0,.6))}
+/* The illustration cards' hover rule (.card:hover .stage img) matches these
+   imgs too -- neutralised per layer so each keeps the filter it wants. */
+.card.popout:hover .stage .bg > img,.card.popout:focus-within .stage .bg > img{
+  transform:none;filter:none}
+.card.popout:hover .stage .bg .duo img,.card.popout:focus-within .stage .bg .duo img{
+  transform:none;filter:grayscale(1) contrast(1.3) brightness(.96)}
+.card .body{padding:1.25rem 1.4rem 1.5rem;display:grid;gap:.45rem;
+  border-top:1px solid var(--line)}
+.card h3{font-size:var(--h5);letter-spacing:.01em}
+.card .role{font-family:var(--mono);font-size:var(--caption);color:var(--steel-light);
+  text-transform:uppercase;letter-spacing:.06em}
+.card p{font-size:var(--caption);color:var(--steel-light)}
+/* Bios show plainly everywhere by default -- that is the correct desktop
+   behaviour, a mouse user has already paid the cost of hovering by the time
+   the card is even in view, so hiding it there just makes them do work for
+   free information.
+   Touch is different: nothing on a phone is "already hovering", so on a
+   device with no real hover (hover:none is the actual signal for that, not a
+   width guess -- a touch laptop at a wide viewport should behave like touch,
+   not like desktop) the bio starts hidden and fades in on tap. Reveal is
+   opacity-only, never a height change: cards sit in a CSS grid, and an actual
+   height change on tap would stretch the whole ROW to match, leaving a
+   visible gap under every untouched neighbour in that row. */
+.card .bio{opacity:1}
+/* Touch only (hover:none is the real signal for that, not a width guess).
+   No reserved space at rest: bio-wrap is a grid track sized to 0fr, so the
+   paragraph inside contributes nothing to the card's height until the card
+   is tapped. On tap the track opens to 1fr -- animating grid-template-rows
+   is how you tween toward an intrinsic ("auto") height in CSS, which a plain
+   height or max-height transition can't do without guessing a target value.
+   Same duration and easing as the illustration's own hover-grow, so the card
+   opening and the figure growing read as one motion, not two unrelated ones.
+   min-height:0 + overflow:hidden on the paragraph are required for the 0fr
+   track to actually reach zero -- without them the grid item's own intrinsic
+   content height would keep the row from collapsing. */
+@media (hover:none){
+  .card .bio{opacity:0;transition:opacity .3s ease}
+  .card:hover .bio,.card:focus-within .bio{opacity:1}
+  .card .bio-wrap{display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows .38s cubic-bezier(.2,.7,.3,1)}
+  .card:hover .bio-wrap,.card:focus-within .bio-wrap{grid-template-rows:1fr}
+  .card .bio-wrap .bio{min-height:0;overflow:hidden}
+}
+.card:hover,.card:focus-within{z-index:5;border-color:var(--steel);background:#221f1b}
+.card:hover .stage img,.card:focus-within .stage img{transform:scale(1.34);
+  filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))}
+@media (prefers-reduced-motion:reduce){
+  .card .stage img{transition:none}
+  .card:hover .stage img,.card:focus-within .stage img{transform:none}
+}
+</style>
+
+<main class="page">
+<section class="drivers" aria-label="Team">
+  <div class="head"><h2>Team</h2></div>
+  <div class="roster">
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:ian__" alt="Illustration of Ian"></div>
+      <div class="body">
+        <h3>Ian</h3>
+        <p class="role">Rev. Rod Knox &middot; Videographer</p>
+        <div class="bio-wrap"><p class="bio">Shadetree mechanic who learns as he goes, and the butt of most of the
+        jokes. Shoots it, edits it, posts it, races it. Seven cars in various
+        states of apart.</p></div>
+      </div>
+    </article>
+
+    <article class="card tallest" tabindex="0">
+      <div class="stage"><img src="__IMG:ryan__" alt="Illustration of Ryan"></div>
+      <div class="body">
+        <h3>Ryan</h3>
+        <p class="role">RD &middot; Lead mechanic</p>
+        <div class="bio-wrap"><p class="bio">Fellow Fit believer, Gambler 500 veteran, and the one who actually
+        fixes things. Runs the orange MGB GT-S and a heavily modified Fit, with a
+        1UZ going into an AE86 for a national rallycross push.</p></div>
+      </div>
+    </article>
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:richard__" alt="Illustration of Richard"></div>
+      <div class="body">
+        <h3>Richard</h3>
+        <p class="role">Just Richard &middot; Wrench</p>
+        <div class="bio-wrap"><p class="bio">A consummate racer, a Tercel enthusiast, and never far from a
+        spanner. Campaigns a JDM right-hand-drive ST205 Celica, all-wheel drive,
+        with a 4A-G going into a Starlet next.</p></div>
+      </div>
+    </article>
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:keegan__" alt="Illustration of Keegan"></div>
+      <div class="body">
+        <h3>Keegan</h3>
+        <p class="role">4A-G Wizard &middot; Builder</p>
+        <div class="bio-wrap"><p class="bio">Collector of obscure cars and a perpetual engine-transplant maestro.
+        Turbo 4AGE Tercel, a first-gen Prelude on air, and a lifted 4WD Tercel
+        with a Pizza Hut delivery hat bolted to the roof.</p></div>
+      </div>
+    </article>
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:miles__" alt="Illustration of Miles"></div>
+      <div class="body">
+        <h3>Miles</h3>
+        <p class="role">Driver &middot; Wrench</p>
+        <div class="bio-wrap"><p class="bio">Ian's flock, the eldest of it. A classic American muscle guy at
+        heart who stoops to drive our trash-can Japanese cars. Races Fitty Cent
+        in both disciplines, autocross and rallycross, with season trophies
+        already on the shelf. Co-drives the Goblin on dirt when it has a motor
+        in it.</p></div>
+      </div>
+    </article>
+
+    <article class="card popout" style="--duo:var(--rally-orange);--crop-pos:50% 42%;--pop-origin:49% 100%" tabindex="0">
+      <div class="stage">
+        <div class="bg">
+          <img src="__IMG:sh-bg__" alt="">
+          <div class="duo"><img src="__IMG:sh-bg__" alt=""></div>
+        </div>
+        <img class="cutout" src="__IMG:sh-cut__" alt="Photo of Shawn">
+      </div>
+      <div class="body">
+        <h3>Shawn</h3>
+        <p class="role">Driver &middot; Painter</p>
+        <div class="bio-wrap"><p class="bio">Out of Ryan's garage, and new to all of it. Their first autocross
+        ran a Honda Fit from 60 seconds down to a 47 across five runs, a
+        future force to be reckoned with.</p></div>
+      </div>
+    </article>
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:hudson__" alt="Illustration of Hudson"></div>
+      <div class="body">
+        <h3>Hudson</h3>
+        <p class="role">Driver &middot; Wrench</p>
+        <div class="bio-wrap"><p class="bio">Also Ian's flock. Started racing in March 2026 and still needs an
+        adult in the right seat under the rules. Track time early makes better
+        street drivers later, which is the entire point of putting him in a
+        car now.</p></div>
+      </div>
+    </article>
+
+    <article class="card popout" tabindex="0">
+      <div class="stage">
+        <div class="bg">
+          <img src="__IMG:pk-bg__" alt="">
+          <div class="duo"><img src="__IMG:pk-bg__" alt=""></div>
+        </div>
+        <img class="cutout" src="__IMG:pk-cut__" alt="Photo of Parker">
+      </div>
+      <div class="body">
+        <h3>Parker</h3>
+        <p class="role">Photographer &middot; Crew</p>
+        <div class="bio-wrap"><p class="bio">Ian's flock too, and the one who ends up holding the camera. Gets
+        his permit soon, and when he does, he races too.</p></div>
+      </div>
+    </article>
+
+    <article class="card" tabindex="0">
+      <div class="stage"><img src="__IMG:elliot__" alt="Illustration of Elliot"></div>
+      <div class="body">
+        <h3>Elliot</h3>
+        <p class="role">Crew &middot; Paddock helper</p>
+        <div class="bio-wrap"><p class="bio">Also out of Ryan's garage, still young, and the one always
+        available in the paddock. Co-piloted the Cayawn at the Kansas Gambler
+        500. All-around helpful dude.</p></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+</main>
