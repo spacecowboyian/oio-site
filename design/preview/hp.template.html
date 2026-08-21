@@ -120,30 +120,36 @@ p{margin:0}
    whole board, not just around its edges.
    Below the breakpoint there is no spare width for a docked side column, so
    it drops back to a plain full-width block sitting below the hero instead
-   of overlapping it. */
+   of overlapping it -- but still full-bleed: no padding of its own at any
+   size, edge to edge with the viewport. Label and fastest-run carry their
+   own inset padding so only the table itself is flush. */
 .hero-board{position:static;margin-top:1px;z-index:3;
   background:rgba(22,20,18,.55);backdrop-filter:blur(14px) saturate(1.15);
   -webkit-backdrop-filter:blur(14px) saturate(1.15);
-  border-top:1px solid rgba(154,144,131,.25);
-  padding:clamp(1.25rem,4vw,2.5rem) clamp(1.5rem,5vw,3rem)}
+  border-top:1px solid rgba(154,144,131,.25);padding:0}
 @media (min-width:52.01rem){
-  /* Full-bleed inside the column: no padding of its own, so the table runs
-     edge to edge from the hero's midline to its right edge. Top-aligned
-     rather than centred -- the results are the first thing in the column,
-     and the panel simply runs out of content before it runs out of height.
-     Label and action row carry their own padding so only the table is flush. */
+  /* Full-bleed inside the column: the table runs edge to edge from the
+     hero's midline to its right edge. Top-aligned rather than centred --
+     the results are the first thing in the column, and the panel simply
+     runs out of content before it runs out of height. */
   .hero-board{position:absolute;top:0;bottom:0;right:0;left:50%;margin-top:0;
     border-top:0;border-left:1px solid rgba(154,144,131,.25);
-    display:flex;flex-direction:column;justify-content:flex-start;padding:0}
+    display:flex;flex-direction:column;justify-content:flex-start}
 }
 .hero-board .board-label{font-family:var(--mono);font-size:var(--caption);
   text-transform:uppercase;letter-spacing:.1em;color:var(--steel-light);
   padding:1.1rem 1rem .55rem}
+/* Not used by any markup right now -- "Full results" had nowhere real to
+   point yet, and "Watch the recap" only applies to events that have one.
+   Kept for whichever of those a real data source brings back first. */
 .hero-board .board-actions{display:flex;gap:1rem;flex-wrap:wrap;padding:1.25rem 1rem}
 .board{overflow-x:auto}
 .board table{width:100%;border-collapse:separate;border-spacing:0 2px;min-width:22rem}
+/* Left-aligned to sit under the label above it and over the driver names
+   below it -- a centred caption in a full-bleed column reads as arbitrary. */
 .board caption{background:rgba(0,0,0,.28);color:var(--white);font-weight:700;
-  text-transform:uppercase;font-size:var(--h6);padding:.75rem 0 .5rem;caption-side:top}
+  text-transform:uppercase;font-size:var(--h6);padding:.75rem;text-align:left;
+  caption-side:top}
 .board th{background:rgba(0,0,0,.28);color:var(--steel-light);font-family:var(--mono);
   font-size:var(--caption);text-transform:uppercase;font-weight:400;
   padding:.35rem .75rem .75rem;text-align:right}
@@ -166,19 +172,32 @@ p{margin:0}
   text-transform:uppercase;color:var(--steel-light);letter-spacing:.04em}
 .board .fastest span{color:var(--spark);font-weight:700}
 .board .fastest b{margin-left:auto;color:var(--spark);font-weight:700;font-variant-numeric:tabular-nums}
+/* Same table, same row layout, times still on the right of each row -- just
+   smaller type. A narrow phone doesn't have the width to hold driver name,
+   time and diff at the desktop size and stay on one line each, so this
+   shrinks the numbers and tightens the padding rather than reflowing rows
+   into stacked cards, which would abandon "total lines up under total".
+   table-layout:fixed + explicit column widths, because auto layout lets a
+   nowrap cell (the group/car subtext under each name) grow the whole table
+   past the viewport instead of wrapping -- fixed layout makes that subtext
+   wrap onto its own second line, which is what actually buys the room. */
 @media (max-width:30rem){
-  .board{overflow-x:visible}
-  .board table{min-width:0;border-spacing:0}
-  .board caption{text-align:left;padding:.75rem .85rem .5rem}
-  .board thead{display:none}
-  .board tbody,.board tr,.board td{display:block}
-  .board tr{background:rgba(32,30,28,.45);padding:.8rem .85rem;margin-bottom:2px}
-  .board td{background:none;padding:0;text-align:left;white-space:normal}
-  .board td.who{font-size:var(--h6);margin-bottom:.55rem}
-  .board td.total{display:inline-block;background:rgba(50,45,38,.55);padding:.3rem .5rem;
-    font-size:var(--h6);white-space:nowrap}
-  .board td:last-child{display:inline-block;margin-left:.6rem;color:var(--steel-light)}
-  .board .fastest{flex-direction:column;align-items:flex-start;gap:.2rem}
+  .board table{table-layout:fixed;min-width:0}
+  .board th{padding:.3rem .4rem .5rem}
+  .board td{padding:.55rem .4rem;font-size:var(--body)}
+  .board td.who{font-size:var(--body)}
+  .board td.who small{font-size:.6875rem;white-space:normal}
+  .board th:first-child,.board td.who{width:42%}
+  .board th.total,.board td.total{width:36%}
+  .board th:last-child,.board td:last-child{width:22%}
+  .board .cone{font-size:.8em}
+  /* At this width "Fastest run <name>" plus the bold time won't share a row
+     without the time wrapping onto an orphan line by itself (flex-wrap +
+     margin-left:auto do that when the last item doesn't fit what's left).
+     Stack it instead -- the same label-then-value pattern the driver cells
+     already use for their group/car subtext. */
+  .board .fastest{flex-direction:column;align-items:flex-start;gap:.2rem;
+    padding:.6rem .5rem;font-size:var(--body)}
   .board .fastest b{margin-left:0}
 }
 
@@ -314,10 +333,8 @@ p{margin:0}
     </table>
     <p class="fastest"><span>Fastest run</span> Ryan &middot; MGB-GTS <b>38.454</b></p>
   </div>
-  <div class="board-actions">
-    <a class="btn btn-ghost" href="#0">Full results</a>
-    <a class="btn btn-ghost" href="#0">Watch the recap</a>
-  </div>
+  <!-- "Watch the recap" goes here, conditionally -- only for events that
+       actually have a recap video. Not every event will. -->
 </div>
 </div>
 
