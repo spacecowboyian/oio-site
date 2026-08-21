@@ -200,7 +200,14 @@ p{margin:0}
   .board th:first-child,.board td.who{width:42%}
   .board th.total,.board td.total{width:36%}
   .board th:last-child,.board td:last-child{width:22%}
-  .board .cone{font-size:.8em}
+  /* Total and diff shrink further than the driver column does -- they're
+     the two cells actually short on room once three columns share a narrow
+     phone. The cone penalty badge drops to its own line under the time
+     rather than sharing it, which is what was crowding it against the diff
+     column next door; text-align:right on the cell keeps it lined up under
+     the time above it once it's on its own line. */
+  .board td.total,.board td:last-child{font-size:.8125rem}
+  .board .cone{display:block;font-size:.75em;margin-top:.15rem}
   /* At this width "Fastest run <name>" plus the bold time won't share a row
      without the time wrapping onto an orphan line by itself (flex-wrap +
      margin-left:auto do that when the last item doesn't fit what's left).
