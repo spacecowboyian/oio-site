@@ -169,7 +169,11 @@ p{margin:0}
 .board td.who small{display:block;font-family:var(--mono);font-size:var(--caption);
   font-weight:400;color:var(--steel-light);letter-spacing:.04em}
 .board td.total{background:rgba(50,45,38,.55)}
-.board .grp{font-weight:700;letter-spacing:.06em;margin-right:.4em;color:var(--steel-light)}
+.board .grp{font-weight:700;letter-spacing:.06em;color:var(--steel-light)}
+/* Car name on its own line under the group/class line, in the accent
+   colour -- it's the one piece of that subtext worth a driver's eye
+   catching first, not just supporting detail in the same steel-light run. */
+.board .car{display:block;color:var(--spark)}
 .board .cone{color:var(--steel-light);font-weight:700;white-space:nowrap}
 .board .cone svg{display:inline-block;vertical-align:-.12em;margin-left:.25em}
 .board .fastest{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-top:2px;
@@ -237,9 +241,18 @@ p{margin:0}
    on what already reads as flat ground, not on visible footage. position:
    relative + z-index puts it above the hero-wrap stack (which would
    otherwise win on DOM order alone once they overlap). */
-.drivers{position:relative;z-index:4;margin-top:clamp(-4rem,-7vw,-2.5rem);
-  padding:clamp(2.5rem,6vw,4rem) clamp(1rem,4vw,3rem) clamp(3rem,6vw,4.5rem);
+/* Mobile default: no pull-up. The negative margin below exists to overlap
+   the hero's own video fade -- on a narrow screen the hero-board has
+   already dropped out of the hero into a plain static block, so what's
+   above here is the flat end of the results table, not a fade to blend
+   into. Pulling up against that just leaves "THE TEAM" flush against the
+   fastest-run line with no gap at all. Real breathing room instead. */
+.drivers{position:relative;z-index:4;
+  padding:clamp(2.5rem,8vw,3.5rem) clamp(1rem,4vw,3rem) clamp(3rem,6vw,4.5rem);
   border-bottom:1px solid var(--line)}
+@media (min-width:52.01rem){
+  .drivers{margin-top:clamp(-4rem,-7vw,-2.5rem);padding-top:clamp(2.5rem,6vw,4rem)}
+}
 .drivers .head{border-bottom:1px solid var(--line);padding-bottom:.75rem;margin-bottom:clamp(1.25rem,3vw,2rem)}
 .drivers .head h2{font-size:var(--h6);letter-spacing:-.01em}
 .roster{display:grid;gap:clamp(1.25rem,2.5vw,2rem);
@@ -338,13 +351,13 @@ p{margin:0}
       <caption>KCR RallyCross Event 6</caption>
       <thead><tr><th scope="col">Driver</th><th scope="col" class="total">Total</th><th scope="col">Diff</th></tr></thead>
       <tbody>
-        <tr><td class="who">Miles <small><span class="grp">MF &middot; 1st of 1</span> Fitty Cent</small></td>
+        <tr><td class="who">Miles <small><span class="grp">MF &middot; 1st of 1</span> <span class="car">Fitty Cent</span></small></td>
             <td class="total">6:42.600</td><td></td></tr>
-        <tr><td class="who">Hudson <small><span class="grp">Novice &middot; 1st of 3</span> Fitty Cent</small></td>
+        <tr><td class="who">Hudson <small><span class="grp">Novice &middot; 1st of 3</span> <span class="car">Fitty Cent</span></small></td>
             <td class="total">6:47.325</td><td>+4.725</td></tr>
-        <tr><td class="who">Ryan <small><span class="grp">MR &middot; 1st of 3</span> MGB-GTS</small></td>
+        <tr><td class="who">Ryan <small><span class="grp">MR &middot; 1st of 3</span> <span class="car">MGB-GTS</span></small></td>
             <td class="total">6:52.326 <span class="cone">2<svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M4.5 0 9 11H0z" fill="currentColor"/></svg></span></td><td>+9.726</td></tr>
-        <tr><td class="who">Ian <small><span class="grp">MR &middot; 2nd of 3</span> MGB-GTS</small></td>
+        <tr><td class="who">Ian <small><span class="grp">MR &middot; 2nd of 3</span> <span class="car">MGB-GTS</span></small></td>
             <td class="total">6:58.965</td><td>+16.365</td></tr>
       </tbody>
     </table>
