@@ -146,18 +146,23 @@ p{margin:0}
 .board{overflow-x:auto}
 .board table{width:100%;border-collapse:separate;border-spacing:0 2px;min-width:22rem}
 /* Left-aligned to sit under the label above it and over the driver names
-   below it -- a centred caption in a full-bleed column reads as arbitrary. */
+   below it -- a centred caption in a full-bleed column reads as arbitrary.
+   1rem left/right throughout the board (caption, cells, fastest-run) to
+   match .board-label's own 1rem -- that's also the page's baseline gutter
+   (.nav and .drivers both floor their padding at 1rem), so the leaderboard's
+   text sits on the same left edge as the label above it and the section
+   below, not its own slightly-tighter .75rem. */
 .board caption{background:rgba(0,0,0,.28);color:var(--white);font-weight:700;
-  text-transform:uppercase;font-size:var(--h6);padding:.75rem;text-align:left;
+  text-transform:uppercase;font-size:var(--h6);padding:.75rem 1rem;text-align:left;
   caption-side:top}
 .board th{background:rgba(0,0,0,.28);color:var(--steel-light);font-family:var(--mono);
   font-size:var(--caption);text-transform:uppercase;font-weight:400;
-  padding:.35rem .75rem .75rem;text-align:right}
+  padding:.35rem 1rem .75rem;text-align:right}
 .board th:first-child{text-align:left}
 .board th.total{color:var(--white)}
 /* Times read at the same size as the driver names -- they are the point of
    the board, and at caption size they lost to the names beside them. */
-.board td{background:rgba(32,30,28,.45);padding:.85rem .75rem;font-family:var(--mono);
+.board td{background:rgba(32,30,28,.45);padding:.85rem 1rem;font-family:var(--mono);
   font-variant-numeric:tabular-nums;text-align:right;font-size:var(--h6);
   font-weight:700;color:var(--white);white-space:nowrap}
 .board td.who{text-align:left;font-family:var(--lead);text-transform:uppercase;font-size:var(--h6)}
@@ -168,7 +173,7 @@ p{margin:0}
 .board .cone{color:var(--steel-light);font-weight:700;white-space:nowrap}
 .board .cone svg{display:inline-block;vertical-align:-.12em;margin-left:.25em}
 .board .fastest{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-top:2px;
-  padding:.7rem .75rem;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:var(--h6);
+  padding:.7rem 1rem;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:var(--h6);
   text-transform:uppercase;color:var(--steel-light);letter-spacing:.04em}
 .board .fastest span{color:var(--spark);font-weight:700}
 .board .fastest b{margin-left:auto;color:var(--spark);font-weight:700;font-variant-numeric:tabular-nums}
@@ -185,7 +190,12 @@ p{margin:0}
   .board table{table-layout:fixed;min-width:0}
   .board th{padding:.3rem .4rem .5rem}
   .board td{padding:.55rem .4rem;font-size:var(--body)}
-  .board td.who{font-size:var(--body)}
+  /* The general th/td rules above tighten to .4rem so three columns fit a
+     narrow phone at all -- but that pulls the driver column's own left edge
+     off the 1rem the label/caption sit on. Restore just that one edge; the
+     column's right side and the other two columns stay tight. */
+  .board th:first-child{padding-left:1rem}
+  .board td.who{padding-left:1rem;font-size:var(--body)}
   .board td.who small{font-size:.6875rem;white-space:normal}
   .board th:first-child,.board td.who{width:42%}
   .board th.total,.board td.total{width:36%}
@@ -197,7 +207,7 @@ p{margin:0}
      Stack it instead -- the same label-then-value pattern the driver cells
      already use for their group/car subtext. */
   .board .fastest{flex-direction:column;align-items:flex-start;gap:.2rem;
-    padding:.6rem .5rem;font-size:var(--body)}
+    padding:.6rem 1rem;font-size:var(--body)}
   .board .fastest b{margin-left:0}
 }
 
