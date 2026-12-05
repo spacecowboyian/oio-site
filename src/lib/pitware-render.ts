@@ -1,0 +1,130 @@
+import { toHTML } from '@portabletext/to-html';
+import { createImageUrlBuilder } from '@sanity/image-url';
+import type { ArbitraryTypedObject, PortableTextBlock } from '@portabletext/types';
+import { sanityClient } from './pitware';
+
+const imageBuilder = createImageUrlBuilder(sanityClient);
+
+interface ImageValue {
+  alt?: string;
+  caption?: string;
+  asset?: { _ref?: string };
+}
+
+interface VideoValue {
+  url?: string;
+  caption?: string;
+}
+
+interface LinkValue {
+  href?: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function safeLink(value?: string): string | null {
+  if (!value) return null;
+  if (value.startsWith('/') && !value.startsWith('//')) return value;
+
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function videoEmbedUrl(value?: string): string | null {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return null;
+
+    if (url.hostname === 'youtu.be') {
+      const id = url.pathname.slice(1);
+      return /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+
+    if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(url.hostname)) {
+      const id = url.searchParams.get('v') ?? url.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})/)?.[1];
+      return id && /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+
+    if (['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(url.hostname)) {
+      const id = url.pathname.split('/').filter(Boolean).at(-1);
+      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function renderImage(value: ImageValue): string {
+  if (!value?.asset?._ref) return '';
+
+  const src = imageBuilder.image(value).width(1400).auto('format').url();
+  const alt = escapeHtml(value.alt ?? '');
+  const caption = value.caption ? `<figcaption>${escapeHtml(value.caption)}</figcaption>` : '';
+
+  return `<figure class="pitware-prose__image"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" decoding="async" />${caption}</figure>`;
+}
+
+function renderVideo(value: VideoValue): string {
+  if (!value) return '';
+
+  const embedUrl = videoEmbedUrl(value.url);
+  const caption = value.caption ? `<figcaption>${escapeHtml(value.caption)}</figcaption>` : '';
+
+  if (embedUrl) {
+    const title = escapeHtml(value.caption || 'Pitware video');
+    return `<figure class="pitware-prose__video"><iframe src="${escapeHtml(embedUrl)}" title="${title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>${caption}</figure>`;
+  }
+
+  const href = safeLink(value.url);
+  return href
+    ? `<p><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Watch video</a></p>`
+    : '';
+}
+
+export type PitwarePostBody = Array<PortableTextBlock | ArbitraryTypedObject>;
+
+export function renderPitwareBody(blocks: PitwarePostBody): string {
+  if (!blocks || (Array.isArray(blocks) && blocks.length === 0)) return '';
+
+  return toHTML(blocks, {
+    components: {
+      types: {
+        image: ({ value }) => renderImage(value as ImageValue),
+        pitwareVideo: ({ value }) => renderVideo(value as VideoValue),
+      },
+      marks: {
+        link: ({ children, value }) => {
+          const href = safeLink((value as LinkValue | undefined)?.href);
+          if (!href) return children;
+
+          const external = /^https?:/.test(href);
+          return `<a href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${children}</a>`;
+        },
+      },
+    },
+  });
+}
+
+export function formatPitwareDate(value: string): string {
+  return new Date(`${value}T00:00:00`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}

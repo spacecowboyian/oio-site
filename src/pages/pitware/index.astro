@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getFeaturedPitwarePost, getPitwareArchivePosts, getPublishedPitwarePosts } from '../../lib/pitware';
+import { formatPitwareDate } from '../../lib/pitware-render';
+
+const [posts, featuredPost] = await Promise.all([
+  getPublishedPitwarePosts(),
+  getFeaturedPitwarePost(),
+]);
+const remainingPosts = getPitwareArchivePosts(posts, featuredPost);
+const postHref = (slug: string) => `${import.meta.env.BASE_URL}pitware/${slug}/`;
+---
+
+<BaseLayout
+  title="Pitware — OIO Racing"
+  description="Car-code notes, sim tracks, and experiments from OIO Racing."
+>
+  <section class="py-16 md:py-20">
+    <div class="container mx-auto px-4">
+      <header class="mb-12 md:mb-16">
+        <p class="text-caption uppercase tracking-wide text-spark mb-3">OIO Racing / Garage Notes</p>
+        <h1 class="text-h2 md:text-h1 font-bold mb-4">Pitware</h1>
+        <p class="text-h6 text-steel-light max-w-3xl">
+          Car-related software, sim tracks, and experiments. The garage notebook for projects that start with a problem and end with something useful.
+        </p>
+      </header>
+
+      {featuredPost && (
+        <section class="mb-16 border border-spark bg-surface-2 p-6 md:p-10" aria-labelledby="featured-title">
+          <p class="text-caption uppercase tracking-wide text-spark mb-3">Featured Pitware post</p>
+          <h2 id="featured-title" class="text-h3 md:text-h2 font-bold mb-4">
+            <a class="text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
+              {featuredPost.title}
+            </a>
+          </h2>
+          <p class="text-caption text-steel-light mb-4">
+            <time datetime={featuredPost.publishedAt}>{formatPitwareDate(featuredPost.publishedAt)}</time>
+          </p>
+          {featuredPost.excerpt && <p class="text-body text-steel-light mb-6 max-w-3xl">{featuredPost.excerpt}</p>}
+          <a class="inline-flex items-center gap-2 text-body font-bold text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
+            Read the post <span aria-hidden="true">→</span>
+          </a>
+        </section>
+      )}
+
+      <section aria-labelledby="all-posts-title">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-8 border-b border-line pb-4">
+          <h2 id="all-posts-title" class="text-h4 md:text-h3 font-bold">
+            {featuredPost ? 'More from Pitware' : 'Latest posts'}
+          </h2>
+          <p class="text-caption text-steel-light">{remainingPosts.length} {remainingPosts.length === 1 ? 'post' : 'posts'}</p>
+        </div>
+
+        {remainingPosts.length > 0 ? (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            {remainingPosts.map((post) => (
+              <article class="border border-line bg-surface-2 p-6 md:p-8">
+                <p class="text-caption text-steel-light mb-3">
+                  <time datetime={post.publishedAt}>{formatPitwareDate(post.publishedAt)}</time>
+                </p>
+                <h3 class="text-h5 md:text-h4 font-bold mb-4">
+                  <a class="text-white hover:text-steel-light transition" href={postHref(post.slug)}>{post.title}</a>
+                </h3>
+                {post.excerpt && <p class="text-body text-steel-light mb-5">{post.excerpt}</p>}
+                {post.topics?.length ? (
+                  <ul class="flex flex-wrap gap-2" aria-label="Topics">
+                    {post.topics.map((topic) => (
+                      <li class="border border-line px-3 py-1 text-caption text-steel-light">{topic}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="border border-line bg-surface-2 p-6 text-body text-steel-light">
+            {featuredPost ? 'More Pitware posts are on the way.' : 'Pitware posts are being prepared for review.'}
+          </p>
+        )}
+      </section>
+    </div>
+  </section>
+</BaseLayout>

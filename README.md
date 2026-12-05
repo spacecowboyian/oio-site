@@ -10,6 +10,7 @@ A lightweight, content-driven website for outsideinsideoutside.com / oioracing.c
 - **Fast performance** using Astro's static site generation
 - **Merch store** generated from the Spreadshirt Public Shop API at build time
 - **Sponsor visibility** with dedicated pages and CTAs
+- **Pitware blog** with static Sanity-backed posts and an editor-managed featured post
 
 ## Tech Stack
 
@@ -216,6 +217,7 @@ If the site needs a brand value Apex lacks, add the role to oio-apex first, then
 - **Homepage hero:** Edit `src/pages/index.astro`
 - **Navigation:** Edit `src/layouts/BaseLayout.astro`
 - **Footer:** Edit `src/layouts/BaseLayout.astro`
+- **Pitware authoring and publishing:** See [`docs/pitware.md`](docs/pitware.md)
 
 ### Mock Data
 

@@ -10,14 +10,26 @@
     "dev": "node scripts/build-apex-css.mjs && astro dev",
     "build": "node scripts/build-apex-css.mjs && astro build",
     "preview": "astro preview",
+    "studio": "pnpm --dir sanity dev",
+    "studio:build": "pnpm --dir sanity build",
+    "test:pitware": "tsx --test tests/pitware.test.ts",
     "astro": "astro",
     "sync:apex": "node scripts/sync-apex-tokens.mjs",
     "sync:merch": "node scripts/sync-catalog.mjs --details"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
+    "@portabletext/to-html": "^4.0.0",
+    "@portabletext/types": "^3.0.0",
+    "@sanity/client": "^7.0.0",
+    "@sanity/image-url": "^2.0.0",
     "@tailwindcss/vite": "^4.2.2",
     "astro": "^6.1.2",
     "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }
