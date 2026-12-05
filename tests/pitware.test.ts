@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getPitwareArchivePosts, type PitwarePostSummary } from '../src/lib/pitware';
-import { renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
+import { formatPitwareDate, renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
 
 const posts: PitwarePostSummary[] = [
   { _id: 'older', title: 'Older note', slug: 'older-note', publishedAt: '2025-04-02' },
@@ -63,4 +63,37 @@ test('a media post renders accessible images, video, and an earlier-post link', 
   assert.match(html, /The harness diagram before tracing the fault\./);
   assert.match(html, /youtube-nocookie\.com\/embed\/AbCdEf12345/);
   assert.match(html, /title="Bench test"/);
+});
+
+test('relative links remain clickable and unsafe schemes are discarded', () => {
+  const body: PitwarePostBody = [{
+    _type: 'block',
+    _key: 'links',
+    style: 'normal',
+    markDefs: [
+      { _key: 'earlier', _type: 'link', href: '../earlier-note/' },
+      { _key: 'unsafe', _type: 'link', href: 'javascript:alert(1)' },
+      { _key: 'external', _type: 'link', href: '//example.com/elsewhere' },
+    ],
+    children: [
+      { _type: 'span', _key: 'one', text: 'Earlier note', marks: ['earlier'] },
+      { _type: 'span', _key: 'two', text: 'Unsafe link', marks: ['unsafe'] },
+      { _type: 'span', _key: 'three', text: 'Protocol-relative link', marks: ['external'] },
+    ],
+  }];
+
+  const html = renderPitwareBody(body);
+  assert.match(html, /href="\.\.\/earlier-note\/"/);
+  assert.doesNotMatch(html, /javascript:|href="\/\/example\.com/);
+});
+
+test('publication dates render on the same calendar day in positive-offset timezones', () => {
+  const originalTimezone = process.env.TZ;
+  process.env.TZ = 'Asia/Tokyo';
+  try {
+    assert.equal(formatPitwareDate('2025-06-10'), 'June 10, 2025');
+  } finally {
+    if (originalTimezone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTimezone;
+  }
 });

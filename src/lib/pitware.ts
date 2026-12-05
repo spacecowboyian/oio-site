@@ -53,11 +53,7 @@ const summaryFields = `
 
 const detailFields = `
   ${summaryFields},
-  body[]{
-    ...,
-    _type == "image" => { ..., asset-> },
-    _type == "pitwareVideo" => { ... }
-  },
+  body,
   "relatedPosts": relatedPosts[]->{ _id, title, "slug": slug.current, publishedAt }
 `;
 

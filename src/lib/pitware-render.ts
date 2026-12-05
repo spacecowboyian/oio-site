@@ -31,11 +31,14 @@ function escapeHtml(value: string): string {
 
 function safeLink(value?: string): string | null {
   if (!value) return null;
-  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  const href = value.trim();
+  if (!href) return null;
 
   try {
-    const url = new URL(value);
-    return ['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol) ? url.href : null;
+    const url = new URL(href, 'https://oioracing.com/');
+    if (!['https:', 'http:', 'mailto:', 'tel:'].includes(url.protocol)) return null;
+    if (/^[a-z][a-z\d+.-]*:/i.test(href)) return url.href;
+    return url.origin === 'https://oioracing.com' ? href : null;
   } catch {
     return null;
   }
@@ -121,7 +124,7 @@ export function renderPitwareBody(blocks: PitwarePostBody): string {
 }
 
 export function formatPitwareDate(value: string): string {
-  return new Date(`${value}T00:00:00`).toLocaleDateString('en-US', {
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
