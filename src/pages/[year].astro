@@ -150,26 +150,26 @@ const driversTrophies = Object.entries(driverTrophyCounts)
     <div class="container">
       {/* Year Header */}
       <div class="mb-12">
-        <h1 class="text-4xl md:text-5xl font-bold mb-2">{yearNum} Season</h1>
-        <p class="text-zinc-400 text-lg">OIO Racing results and achievements</p>
+        <h1 class="text-h3 md:text-h2 font-bold mb-2">{yearNum} Season</h1>
+        <p class="text-steel-light text-h6">OIO Racing results and achievements</p>
       </div>
 
       {/* Trophy Summary */}
       {trophies.length > 0 && (
-        <div class="mb-16 bg-gradient-to-br from-yellow-500/20 to-amber-600/10 rounded-lg p-8 border border-yellow-600/30">
-          <h2 class="text-3xl font-bold mb-8 flex items-center gap-3">
-            <span class="text-4xl">🏆</span>
+        <div class="mb-16 bg-surface-2 p-8 border border-spark">
+          <h2 class="text-h4 font-bold mb-8 flex items-center gap-3">
+            <span class="text-h3">🏆</span>
             {yearNum} Season Championship
           </h2>
 
           {/* Trophy Leaders */}
           <div class="mb-8">
-            <h3 class="text-xl font-semibold mb-4 text-yellow-200">Trophy Leaders</h3>
+            <h3 class="text-h6 font-semibold mb-4 text-steel-light">Trophy Leaders</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               {driversTrophies.map((item) => (
-                <div class="bg-zinc-900 rounded-lg p-4 border border-yellow-600/30">
-                  <p class="text-2xl font-bold text-yellow-300">{item.driver}</p>
-                  <p class="text-zinc-400">{item.count} {item.count === 1 ? 'trophy' : 'trophies'}</p>
+                <div class="bg-surface p-4 border border-line">
+                  <p class="text-h5 font-bold text-spark">{item.driver}</p>
+                  <p class="text-steel-light">{item.count} {item.count === 1 ? 'trophy' : 'trophies'}</p>
                 </div>
               ))}
             </div>
@@ -177,28 +177,28 @@ const driversTrophies = Object.entries(driverTrophyCounts)
 
           {/* Trophy Details */}
           <div>
-            <h3 class="text-xl font-semibold mb-4 text-yellow-200">Trophy Wins</h3>
+            <h3 class="text-h6 font-semibold mb-4 text-steel-light">Trophy Wins</h3>
             <div class="space-y-3 max-h-96 overflow-y-auto">
               {trophies
                 .sort((a, b) => a.position - b.position || a.eventNumber - b.eventNumber)
                 .map((trophy) => (
-                  <div class={`flex items-center justify-between p-3 rounded-lg ${
+                  <div class={`flex items-center justify-between p-3 ${
                     trophy.position === 1
-                      ? 'bg-yellow-500/10 border border-yellow-600/30'
+                      ? 'bg-surface border border-spark'
                       : trophy.position === 2
-                      ? 'bg-gray-400/10 border border-gray-500/30'
-                      : 'bg-orange-600/10 border border-orange-700/30'
+                      ? 'bg-surface border border-steel-light'
+                      : 'bg-surface border border-steel'
                   }`}>
                     <div class="flex items-center gap-3 flex-1">
-                      <span class="text-2xl">
+                      <span class="text-h5">
                         {trophy.position === 1 ? '🥇' : trophy.position === 2 ? '🥈' : '🥉'}
                       </span>
                       <div>
                         <p class="font-semibold">{trophy.driver}</p>
-                        <p class="text-sm text-zinc-400">{trophy.eventName} • {trophy.class} • {trophy.series}</p>
+                        <p class="text-caption text-steel-light">{trophy.eventName} • {trophy.class} • {trophy.series}</p>
                       </div>
                     </div>
-                    <span class="text-sm text-zinc-400">{trophy.car} #{trophy.carNumber}</span>
+                    <span class="text-caption text-steel-light">{trophy.car} #{trophy.carNumber}</span>
                   </div>
                 ))}
             </div>
@@ -208,7 +208,7 @@ const driversTrophies = Object.entries(driverTrophyCounts)
 
       {/* Link back to schedule */}
       <div class="mb-12">
-        <a href={`${import.meta.env.BASE_URL}schedule`} class="inline-flex items-center gap-2 text-zinc-400 hover:text-zinc-200 transition">
+        <a href={`${import.meta.env.BASE_URL}schedule`} class="inline-flex items-center gap-2 text-steel-light hover:text-white transition">
           <span>←</span>
           <span>Back to schedule</span>
         </a>
@@ -218,36 +218,36 @@ const driversTrophies = Object.entries(driverTrophyCounts)
       {(racingResults.rallycross[yearNum] || racingResults.ksrallycross[yearNum] || racingResults.autocross[yearNum]) && (
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {racingResults.rallycross[yearNum] && (
-            <div class="bg-zinc-900 rounded-lg p-6 border border-zinc-800">
-              <p class="text-zinc-400 text-sm mb-2">KCR RallyCross Events</p>
-              <p class="text-3xl font-bold">{racingResults.rallycross[yearNum].events?.length || 0}</p>
+            <div class="bg-surface-2 p-6 border border-line">
+              <p class="text-steel-light text-caption mb-2">KCR RallyCross Events</p>
+              <p class="text-h4 font-bold">{racingResults.rallycross[yearNum].events?.length || 0}</p>
             </div>
           )}
           {racingResults.ksrallycross?.[yearNum] && (
-            <div class="bg-zinc-900 rounded-lg p-6 border border-zinc-800">
-              <p class="text-zinc-400 text-sm mb-2">KSRX Events</p>
-              <p class="text-3xl font-bold">{racingResults.ksrallycross[yearNum].events?.length || 0}</p>
+            <div class="bg-surface-2 p-6 border border-line">
+              <p class="text-steel-light text-caption mb-2">KSRX Events</p>
+              <p class="text-h4 font-bold">{racingResults.ksrallycross[yearNum].events?.length || 0}</p>
             </div>
           )}
           {racingResults.autocross?.[yearNum] && (
-            <div class="bg-zinc-900 rounded-lg p-6 border border-zinc-800">
-              <p class="text-zinc-400 text-sm mb-2">Autocross Events</p>
-              <p class="text-3xl font-bold">{racingResults.autocross[yearNum].events?.length || 0}</p>
+            <div class="bg-surface-2 p-6 border border-line">
+              <p class="text-steel-light text-caption mb-2">Autocross Events</p>
+              <p class="text-h4 font-bold">{racingResults.autocross[yearNum].events?.length || 0}</p>
             </div>
           )}
         </div>
       )}
 
       {/* Other Years Navigation */}
-      <div class="border-t border-zinc-800 pt-8">
-        <h3 class="text-lg font-semibold mb-4">Other Seasons</h3>
+      <div class="border-t border-line pt-8">
+        <h3 class="text-h6 font-semibold mb-4">Other Seasons</h3>
         <div class="flex flex-wrap gap-2">
           {allYears
             .filter(y => y !== yearNum)
             .map(y => (
               <a
                 href={`${import.meta.env.BASE_URL}${y}`}
-                class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition text-sm font-medium"
+                class="px-4 py-2 bg-surface-2 border border-line hover:border-steel focus-visible:border-steel transition text-caption font-medium"
               >
                 {y}
               </a>

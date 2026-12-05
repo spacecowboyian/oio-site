@@ -87,11 +87,11 @@ const highRes = product.image?.replace(/width=\d+,height=\d+/, "width=1000,heigh
   }
 
   .card__name {
-    font-family: var(--apex-font-lead);
-    font-size: var(--apex-h6);
+    font-family: var(--apex-font-helvetica);
+    font-size: var(--apex-text-h6);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--apex-heading-tracking);
     line-height: 1.15;
   }
 
@@ -106,7 +106,7 @@ const highRes = product.image?.replace(/width=\d+,height=\d+/, "width=1000,heigh
     padding-top: 0.75rem;
     border-top: 1px solid var(--apex-steel-dark);
     font-family: var(--apex-font-mono);
-    font-size: var(--apex-caption);
+    font-size: var(--apex-text-caption);
     color: var(--apex-steel-light);
   }
 

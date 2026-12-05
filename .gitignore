@@ -23,3 +23,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# generated from src/styles/apex/tokens.json by scripts/build-apex-css.mjs
+public/apex/tokens.css

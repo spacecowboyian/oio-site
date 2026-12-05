@@ -112,7 +112,8 @@ export default defineConfig({
 │   │   ├── merch.astro            # Merch/store page
 │   │   └── contact.astro          # Contact page
 │   └── styles/
-│       └── global.css             # Tailwind imports
+│       ├── apex/                  # Vendored Apex tokens.json + SOURCE.json (pinned commit)
+│       └── global.css             # Tailwind theme mapped onto Apex tokens
 └── astro.config.mjs
 ```
 
@@ -198,11 +199,17 @@ pnpm astro check
 
 ## Customization
 
-### Colors
+### Brand tokens (Apex)
 
-Edit Tailwind colors in `src/styles/global.css` or use Tailwind's utility classes directly.
+Every brand value (color, type, shape, spacing, motion) comes from the Apex design system, [spacecowboyian/oio-apex](https://github.com/spacecowboyian/oio-apex) `packages/tokens/tokens.json`. Don't add local hex values, font sizes, or radii.
 
-Current theme: Dark (zinc palette)
+- `src/styles/apex/tokens.json` is the vendored copy, pinned to the commit recorded in `src/styles/apex/SOURCE.json`. Never edit it by hand.
+- `pnpm sync:apex [ref]` re-vendors it from a branch, tag, or SHA (default `main`, requires `gh`).
+- `scripts/build-apex-css.mjs` generates `public/apex/tokens.css` (`--apex-*` variables). It runs on every `pnpm dev` and `pnpm build`, and the output is gitignored.
+- `src/styles/global.css` maps Tailwind's theme onto those variables (`bg-surface`, `text-steel-light`, `border-line`, `text-h3`, …). Tailwind's default palette, radii, and shadows are cleared, so `bg-zinc-*` or `rounded-lg` generate nothing.
+- The homepage (`public/oio-site.html`) links `/apex/tokens.css` and uses the `--apex-*` variables directly.
+
+If the site needs a brand value Apex lacks, add the role to oio-apex first, then sync.
 
 ### Content
 

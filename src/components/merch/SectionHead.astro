@@ -39,24 +39,24 @@ const { seq, title, meta } = Astro.props;
     background: var(--apex-white);
     color: var(--apex-black);
     font-family: var(--apex-font-mono);
-    font-size: var(--apex-caption);
+    font-size: var(--apex-text-caption);
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: normal;
   }
 
   .section-head h2 {
-    font-family: var(--apex-font-lead);
-    font-size: var(--apex-h6);
+    font-family: var(--apex-font-helvetica);
+    font-size: var(--apex-text-h6);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--apex-heading-tracking);
     text-transform: uppercase;
   }
 
   .section-head__meta {
     margin-left: auto;
     font-family: var(--apex-font-mono);
-    font-size: var(--apex-caption);
-    letter-spacing: 0.14em;
+    font-size: var(--apex-text-caption);
+    letter-spacing: normal;
     text-transform: uppercase;
     color: var(--apex-steel-light);
   }
