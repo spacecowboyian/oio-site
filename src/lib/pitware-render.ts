@@ -77,11 +77,16 @@ function renderImage(value: PitwareImage): string {
   if (!value?.asset?._ref) return '';
 
   const src = pitwareImageUrl(value);
+  const fullSrc = pitwareImageUrl(value, 2400);
   if (!src) return '';
   const alt = escapeHtml(value.alt ?? '');
-  const caption = value.caption ? `<figcaption>${escapeHtml(value.caption)}</figcaption>` : '';
+  const caption = `<figcaption>${value.caption ? `${escapeHtml(value.caption)} ` : ''}<span class="pitware-prose__image-hint">Open full image ↗</span></figcaption>`;
+  const hotspot = value.hotspot;
+  const position = hotspot && Number.isFinite(hotspot.x) && Number.isFinite(hotspot.y)
+    ? ` style="object-position: ${Math.max(0, Math.min(100, hotspot.x * 100))}% ${Math.max(0, Math.min(100, hotspot.y * 100))}%"`
+    : '';
 
-  return `<figure class="pitware-prose__image"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" decoding="async" />${caption}</figure>`;
+  return `<figure class="pitware-prose__image"><a href="${escapeHtml(fullSrc ?? src)}" target="_blank" rel="noopener noreferrer" aria-label="Open full image: ${alt}"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" decoding="async"${position} /></a>${caption}</figure>`;
 }
 
 function renderVideo(value: VideoValue): string {

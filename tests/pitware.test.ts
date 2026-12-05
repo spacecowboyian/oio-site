@@ -48,6 +48,7 @@ test('a media post renders accessible images, video, and an earlier-post link', 
       asset: { _ref: 'image-0123456789abcdef-640x480-jpg' },
       alt: 'A labeled wiring diagram on a workbench',
       caption: 'The harness diagram before tracing the fault.',
+      hotspot: { x: 0.5, y: 0.35 },
     },
     {
       _type: 'pitwareVideo',
@@ -60,6 +61,10 @@ test('a media post renders accessible images, video, and an earlier-post link', 
   const html = renderPitwareBody(mediaBody);
   assert.match(html, /href="\/pitware\/earlier-note\/"/);
   assert.match(html, /alt="A labeled wiring diagram on a workbench"/);
+  assert.match(html, /aria-label="Open full image: A labeled wiring diagram on a workbench"/);
+  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /object-position: 50% 35%/);
+  assert.match(html, /Open full image ↗/);
   assert.match(html, /The harness diagram before tracing the fault\./);
   assert.match(html, /youtube-nocookie\.com\/embed\/AbCdEf12345/);
   assert.match(html, /title="Bench test"/);

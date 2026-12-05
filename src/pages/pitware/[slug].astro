@@ -45,11 +45,11 @@ const bodyHtml = renderPitwareBody(post.body);
 
       {post.coverImage && pitwareImageUrl(post.coverImage) && (
         <figure class="mb-10 md:mb-14">
-          <img
-            src={pitwareImageUrl(post.coverImage) ?? undefined}
-            alt={post.coverImage.alt ?? ''}
-            class="block w-full max-h-[32rem] object-contain bg-surface-2"
-            loading="eager"
+          <div
+            role="img"
+            aria-label={post.coverImage.alt ?? ''}
+            class="w-full aspect-[3/2] bg-surface-2 bg-center bg-cover bg-no-repeat"
+            style={`background-image: url("${pitwareImageUrl(post.coverImage)}")`}
           />
           {post.coverImage.caption && <figcaption class="mt-3 text-caption text-steel-light">{post.coverImage.caption}</figcaption>}
         </figure>
@@ -77,6 +77,7 @@ const bodyHtml = renderPitwareBody(post.body);
 
 <style is:global>
   .pitware-prose {
+    display: flow-root;
     max-width: var(--apex-space-sheet-max-width);
     color: var(--apex-steel-light);
     font-size: var(--apex-text-body);
@@ -134,6 +135,40 @@ const bodyHtml = renderPitwareBody(post.body);
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  .pitware-prose__image a {
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .pitware-prose__image a:focus-visible {
+    outline: 2px solid var(--apex-spark);
+    outline-offset: 4px;
+  }
+
+  .pitware-prose__image-hint {
+    color: var(--apex-white);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 768px) {
+    .pitware-prose__image {
+      float: left;
+      width: min(42%, 21rem);
+      margin: 0.4rem 2rem 1.5rem 0;
+    }
+
+    .pitware-prose__image:nth-of-type(even) {
+      float: right;
+      margin: 0.4rem 0 1.5rem 2rem;
+    }
+
+    .pitware-prose__image img {
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
   }
 
   .pitware-prose__video iframe {
