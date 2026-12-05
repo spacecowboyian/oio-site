@@ -62,8 +62,11 @@ function videoEmbedUrl(value?: string): string | null {
     }
 
     if (['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(url.hostname)) {
-      const id = url.pathname.split('/').filter(Boolean).at(-1);
-      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+      const match = url.pathname.match(/^\/(?:video\/)?(\d+)(?:\/([a-z\d]+))?\/?$/i);
+      if (!match) return null;
+      const hash = url.searchParams.get('h') ?? match[2];
+      if (hash && !/^[a-z\d]+$/i.test(hash)) return null;
+      return `https://player.vimeo.com/video/${match[1]}${hash ? `?h=${hash}` : ''}`;
     }
 
     return null;

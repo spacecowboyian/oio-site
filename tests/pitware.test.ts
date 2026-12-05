@@ -97,3 +97,13 @@ test('publication dates render on the same calendar day in positive-offset timez
     else process.env.TZ = originalTimezone;
   }
 });
+
+test('unlisted Vimeo videos retain the access hash in their embed URL', () => {
+  const body: PitwarePostBody = [
+    { _type: 'pitwareVideo', _key: 'embed', url: 'https://player.vimeo.com/video/123456789?h=abcdef1234' },
+    { _type: 'pitwareVideo', _key: 'share', url: 'https://vimeo.com/123456789/abcdef1234' },
+  ];
+
+  const html = renderPitwareBody(body);
+  assert.equal((html.match(/player\.vimeo\.com\/video\/123456789\?h=abcdef1234/g) ?? []).length, 2);
+});

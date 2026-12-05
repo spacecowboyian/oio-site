@@ -10,6 +10,13 @@ export default defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? 'mxtdl2ha',
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
 
+  document: {
+    newDocumentOptions: (options) => options.filter(({ templateId }) => templateId !== 'pitwareSettings'),
+    actions: (actions, { schemaType }) => schemaType === 'pitwareSettings'
+      ? actions.filter(({ action }) => action !== 'duplicate')
+      : actions,
+  },
+
   plugins: [
     structureTool({
       structure: (S) =>
