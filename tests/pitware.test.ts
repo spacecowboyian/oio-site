@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getPitwareArchivePosts, type PitwarePostSummary } from '../src/lib/pitware';
-import { formatPitwareDate, renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
+import { formatPitwareDate, pitwareImageUrl, renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
 
 const posts: PitwarePostSummary[] = [
   { _id: 'older', title: 'Older note', slug: 'older-note', publishedAt: '2025-04-02' },
@@ -63,6 +63,14 @@ test('a media post renders accessible images, video, and an earlier-post link', 
   assert.match(html, /The harness diagram before tracing the fault\./);
   assert.match(html, /youtube-nocookie\.com\/embed\/AbCdEf12345/);
   assert.match(html, /title="Bench test"/);
+});
+
+test('a post image uses its Sanity asset reference and ignores missing assets', () => {
+  assert.equal(pitwareImageUrl({ alt: 'Unselected image' }), null);
+  assert.match(
+    pitwareImageUrl({ asset: { _ref: 'image-0123456789abcdef-640x480-jpg' }, alt: 'Workshop shelf' }, 900) ?? '',
+    /0123456789abcdef-640x480\.jpg\?w=900/,
+  );
 });
 
 test('relative links remain clickable and unsafe schemes are discarded', () => {

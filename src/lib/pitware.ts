@@ -19,6 +19,15 @@ export interface PitwarePostSummary {
   publishedAt: string;
   excerpt?: string;
   topics?: string[];
+  coverImage?: PitwareImage;
+}
+
+export interface PitwareImage {
+  alt?: string;
+  caption?: string;
+  asset?: { _ref?: string };
+  crop?: Record<string, number>;
+  hotspot?: Record<string, number>;
 }
 
 export interface PitwareRelatedPost {
@@ -48,7 +57,8 @@ const summaryFields = `
   "slug": slug.current,
   publishedAt,
   excerpt,
-  topics
+  topics,
+  coverImage
 `;
 
 const detailFields = `

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublishedPitwarePost, getPublishedPitwareSlugs } from '../../lib/pitware';
-import { formatPitwareDate, renderPitwareBody } from '../../lib/pitware-render';
+import { formatPitwareDate, pitwareImageUrl, renderPitwareBody } from '../../lib/pitware-render';
 
 export async function getStaticPaths() {
   const slugs = await getPublishedPitwareSlugs();
@@ -42,6 +42,18 @@ const bodyHtml = renderPitwareBody(post.body);
         </p>
         {post.excerpt && <p class="text-h6 text-steel-light mt-6 max-w-3xl">{post.excerpt}</p>}
       </header>
+
+      {post.coverImage && pitwareImageUrl(post.coverImage) && (
+        <figure class="mb-10 md:mb-14">
+          <img
+            src={pitwareImageUrl(post.coverImage) ?? undefined}
+            alt={post.coverImage.alt ?? ''}
+            class="block w-full max-h-[32rem] object-contain bg-surface-2"
+            loading="eager"
+          />
+          {post.coverImage.caption && <figcaption class="mt-3 text-caption text-steel-light">{post.coverImage.caption}</figcaption>}
+        </figure>
+      )}
 
       <div class="pitware-prose" set:html={bodyHtml} />
 

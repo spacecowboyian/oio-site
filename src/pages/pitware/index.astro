@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getFeaturedPitwarePost, getPitwareArchivePosts, getPublishedPitwarePosts } from '../../lib/pitware';
-import { formatPitwareDate } from '../../lib/pitware-render';
+import { formatPitwareDate, pitwareImageUrl } from '../../lib/pitware-render';
 
 const [posts, featuredPost] = await Promise.all([
   getPublishedPitwarePosts(),
@@ -9,6 +9,7 @@ const [posts, featuredPost] = await Promise.all([
 ]);
 const remainingPosts = getPitwareArchivePosts(posts, featuredPost);
 const postHref = (slug: string) => `${import.meta.env.BASE_URL}pitware/${slug}/`;
+const featuredCoverUrl = pitwareImageUrl(featuredPost?.coverImage);
 ---
 
 <BaseLayout
@@ -28,18 +29,32 @@ const postHref = (slug: string) => `${import.meta.env.BASE_URL}pitware/${slug}/`
       {featuredPost && (
         <section class="mb-16 border border-spark bg-surface-2 p-6 md:p-10" aria-labelledby="featured-title">
           <p class="text-caption uppercase tracking-wide text-spark mb-3">Featured Pitware post</p>
-          <h2 id="featured-title" class="text-h3 md:text-h2 font-bold mb-4">
-            <a class="text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
-              {featuredPost.title}
-            </a>
-          </h2>
-          <p class="text-caption text-steel-light mb-4">
-            <time datetime={featuredPost.publishedAt}>{formatPitwareDate(featuredPost.publishedAt)}</time>
-          </p>
-          {featuredPost.excerpt && <p class="text-body text-steel-light mb-6 max-w-3xl">{featuredPost.excerpt}</p>}
-          <a class="inline-flex items-center gap-2 text-body font-bold text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
-            Read the post <span aria-hidden="true">→</span>
-          </a>
+          <div class:list={['grid gap-6 md:gap-8 md:items-center', { 'md:grid-cols-2': featuredCoverUrl }]}>
+            {featuredCoverUrl && featuredPost.coverImage && (
+              <a href={postHref(featuredPost.slug)} class="block bg-surface">
+                <img
+                  src={featuredCoverUrl}
+                  alt={featuredPost.coverImage.alt ?? ''}
+                  class="w-full aspect-[3/2] object-contain"
+                  loading="eager"
+                />
+              </a>
+            )}
+            <div>
+              <h2 id="featured-title" class="text-h3 md:text-h2 font-bold mb-4">
+                <a class="text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
+                  {featuredPost.title}
+                </a>
+              </h2>
+              <p class="text-caption text-steel-light mb-4">
+                <time datetime={featuredPost.publishedAt}>{formatPitwareDate(featuredPost.publishedAt)}</time>
+              </p>
+              {featuredPost.excerpt && <p class="text-body text-steel-light mb-6 max-w-3xl">{featuredPost.excerpt}</p>}
+              <a class="inline-flex items-center gap-2 text-body font-bold text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
+                Read the post <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
         </section>
       )}
 
@@ -55,6 +70,16 @@ const postHref = (slug: string) => `${import.meta.env.BASE_URL}pitware/${slug}/`
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {remainingPosts.map((post) => (
               <article class="border border-line bg-surface-2 p-6 md:p-8">
+                {post.coverImage && pitwareImageUrl(post.coverImage, 900) && (
+                  <a href={postHref(post.slug)} class="block mb-5 bg-surface">
+                    <img
+                      src={pitwareImageUrl(post.coverImage, 900) ?? undefined}
+                      alt={post.coverImage.alt ?? ''}
+                      class="w-full aspect-[3/2] object-contain"
+                      loading="lazy"
+                    />
+                  </a>
+                )}
                 <p class="text-caption text-steel-light mb-3">
                   <time datetime={post.publishedAt}>{formatPitwareDate(post.publishedAt)}</time>
                 </p>

@@ -1,15 +1,9 @@
 import { toHTML } from '@portabletext/to-html';
 import { createImageUrlBuilder } from '@sanity/image-url';
 import type { ArbitraryTypedObject, PortableTextBlock } from '@portabletext/types';
-import { sanityClient } from './pitware';
+import { sanityClient, type PitwareImage } from './pitware';
 
 const imageBuilder = createImageUrlBuilder(sanityClient);
-
-interface ImageValue {
-  alt?: string;
-  caption?: string;
-  asset?: { _ref?: string };
-}
 
 interface VideoValue {
   url?: string;
@@ -75,10 +69,15 @@ function videoEmbedUrl(value?: string): string | null {
   }
 }
 
-function renderImage(value: ImageValue): string {
+export function pitwareImageUrl(value?: PitwareImage, width = 1400): string | null {
+  return value?.asset?._ref ? imageBuilder.image(value).width(width).auto('format').url() : null;
+}
+
+function renderImage(value: PitwareImage): string {
   if (!value?.asset?._ref) return '';
 
-  const src = imageBuilder.image(value).width(1400).auto('format').url();
+  const src = pitwareImageUrl(value);
+  if (!src) return '';
   const alt = escapeHtml(value.alt ?? '');
   const caption = value.caption ? `<figcaption>${escapeHtml(value.caption)}</figcaption>` : '';
 
@@ -110,7 +109,7 @@ export function renderPitwareBody(blocks: PitwarePostBody): string {
   return toHTML(blocks, {
     components: {
       types: {
-        image: ({ value }) => renderImage(value as ImageValue),
+        image: ({ value }) => renderImage(value as PitwareImage),
         pitwareVideo: ({ value }) => renderVideo(value as VideoValue),
       },
       marks: {

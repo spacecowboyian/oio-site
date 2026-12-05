@@ -52,6 +52,22 @@ export const pitwarePost = defineType({
       rows: 3,
     }),
     defineField({
+      name: 'coverImage',
+      title: 'Post image',
+      description: 'Shown on the Pitware index and at the top of the post.',
+      type: 'image',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          validation: (Rule) => Rule.required(),
+        }),
+        defineField({ name: 'caption', title: 'Caption or credit', type: 'string' }),
+      ],
+    }),
+    defineField({
       name: 'topics',
       title: 'Topic tags',
       type: 'array',
@@ -135,6 +151,7 @@ export const pitwarePost = defineType({
     select: {
       title: 'title',
       subtitle: 'publishedAt',
+      media: 'coverImage',
     },
   },
 });
