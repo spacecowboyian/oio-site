@@ -44,6 +44,13 @@ loaded() {
   launchctl print "$service" >/dev/null 2>&1
 }
 
+managed_listener() {
+  local job_pid listener_pids
+  job_pid=$(launchctl print "$service" 2>/dev/null | sed -n 's/^[[:space:]]*pid = \([0-9][0-9]*\)$/\1/p' | head -n 1)
+  listener_pids=$(lsof -tiTCP:$local_port -sTCP:LISTEN 2>/dev/null || true)
+  [[ -n "$job_pid" && "$listener_pids" == "$job_pid" ]]
+}
+
 check_plist_owner() {
   [[ ! -f "$plist" ]] || [[ "$(plutil -extract WorkingDirectory raw -o - "$plist")" == "$root" ]] || {
     echo 'Another checkout owns the OIO preview service; stop it there first.' >&2; exit 1;
@@ -62,6 +69,10 @@ case "${1:-}" in
     elif tailscale serve status --json | jq -e --arg port "$tailnet_port" '.TCP[$port] != null' >/dev/null; then
       echo "Port $tailnet_port is occupied by another Tailscale service." >&2; exit 1
     fi
+    if loaded && [[ -n "$(lsof -tiTCP:$local_port -sTCP:LISTEN 2>/dev/null || true)" ]]; then
+      managed_listener || { echo "Local port $local_port is not owned by the OIO preview; leaving it alone." >&2; exit 1; }
+    fi
+    rm -f "$metadata"
     (cd "$root" && pnpm build)
     if ! loaded; then
       [[ -z "$(lsof -tiTCP:$local_port -sTCP:LISTEN 2>/dev/null || true)" ]] || {
@@ -92,10 +103,10 @@ PY
     fi
     ready=false
     for _ in {1..30}; do
-      if curl --noproxy '*' -fsS "http://127.0.0.1:$local_port/" -o /dev/null 2>&1; then ready=true; break; fi
+      if managed_listener && curl --noproxy '*' -fsS "http://127.0.0.1:$local_port/" -o /dev/null 2>&1; then ready=true; break; fi
       sleep 1
     done
-    [[ "$ready" == true ]] || { echo "Preview did not start; see $log_file" >&2; exit 1; }
+    [[ "$ready" == true ]] || { echo "Managed preview did not own port $local_port; see $log_file" >&2; exit 1; }
     if [[ -z "$current_route" ]]; then
       tailscale serve --bg --https="$tailnet_port" "http://127.0.0.1:$local_port"
     fi
