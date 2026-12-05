@@ -2,6 +2,8 @@
 
 Pitware is generated as static Astro pages from the public `production` dataset in the existing Geoffrey Sanity project (`mxtdl2ha`). Its documents use the separate `pitwarePost` and `pitwareSettings` types; Geoffrey's `buildLog` and `siteSettings` records and source repository are unchanged. The Studio schema and post fields live in this repository under `sanity/`.
 
+Editors use the separate [Pitware — OIO Racing Studio](https://oio-pitware.sanity.studio/), deployed as its own Sanity app. It shows Pitware posts and settings, while the Geoffrey Build Log remains in its own Studio. Both apps use the existing project and dataset; no additional Sanity project, dataset, or paid plan was created. The app ID is pinned in `sanity/sanity.cli.ts` so later Studio deploys update this app.
+
 ## Run the authoring Studio locally
 
 ```sh
@@ -10,7 +12,7 @@ pnpm --dir sanity install
 pnpm studio
 ```
 
-Sign in to Sanity with an account that already has write access to the project. This repository contains no Sanity token or other credential. The Studio has no deploy command: deploying a Studio or changing Sanity's remote schema requires separate authorization.
+Sign in to Sanity with an account that already has write access to the project (Ian uses GitHub sign-in). This repository contains no Sanity token or other credential. Local development does not publish content. A future Studio code update uses `pnpm --dir sanity exec sanity deploy --schema-required --url oio-pitware` after review; it updates the separate Pitware app, not Geoffrey's Studio.
 
 Create a **Pitware Post** for each approved article. A post needs a title, slug, publication date, and body. Excerpt, topic tags, images (required alt text and optional captions), supported YouTube/Vimeo videos, and links are optional. The **Earlier Pitware posts** field can link to existing posts.
 

@@ -5,6 +5,7 @@ set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 state_dir="${HOME}/.cache/oio-site"
 plist="${state_dir}/review-preview.plist"
+metadata="${state_dir}/review-preview.meta"
 log_file="${state_dir}/review-preview.log"
 label=com.oio.site.review-preview
 service="gui/$(id -u)/$label"
@@ -21,7 +22,15 @@ url="https://${host}:${tailnet_port}/"
 key="${host}:${tailnet_port}"
 
 route() {
-  tailscale serve status --json | jq -r --arg key "$key" '.Web[$key].Handlers["/"].Proxy // empty'
+  tailscale serve status --json | jq -c --arg key "$key" '.Web[$key] // empty'
+}
+
+route_is_ours() {
+  tailscale serve status --json | jq -e --arg key "$key" \
+    '.Web[$key] as $r | $r != null and ($r | keys == ["Handlers"]) and
+      ($r.Handlers | keys == ["/"]) and
+      ($r.Handlers["/"] | keys == ["Proxy"]) and
+      $r.Handlers["/"].Proxy == "http://127.0.0.1:4321"' >/dev/null
 }
 
 private_route() {
@@ -46,9 +55,13 @@ case "${1:-}" in
     private_route
     check_plist_owner
     current_route=$(route)
-    [[ -z "$current_route" || "$current_route" == "http://127.0.0.1:$local_port" ]] || {
-      echo "Port $tailnet_port already serves $current_route; leaving it alone." >&2; exit 1;
-    }
+    if [[ -n "$current_route" ]]; then
+      route_is_ours && [[ -f "$plist" ]] || {
+        echo "Port $tailnet_port has an existing route not owned by this preview; leaving it alone." >&2; exit 1;
+      }
+    elif tailscale serve status --json | jq -e --arg port "$tailnet_port" '.TCP[$port] != null' >/dev/null; then
+      echo "Port $tailnet_port is occupied by another Tailscale service." >&2; exit 1
+    fi
     (cd "$root" && pnpm build)
     if ! loaded; then
       [[ -z "$(lsof -tiTCP:$local_port -sTCP:LISTEN 2>/dev/null || true)" ]] || {
@@ -88,26 +101,34 @@ PY
     fi
     private_route
     curl --noproxy '*' -fsS "$url" -o /dev/null
-    echo "Review $(git -C "$root" rev-parse --short HEAD) at $url"
+    revision=$(git -C "$root" rev-parse --short HEAD)
+    if [[ -n "$(git -C "$root" status --porcelain)" ]]; then revision="${revision}+uncommitted"; fi
+    printf '%s\n%s\n' "$root" "$revision" > "$metadata"
+    echo "Review $(tail -n 1 "$metadata") at $url"
     ;;
   status)
     private_route
-    echo "Checkout: $root"
-    echo "Commit: $(git -C "$root" rev-parse --short HEAD)"
+    if loaded && [[ -f "$metadata" ]]; then
+      echo "Preview checkout: $(head -n 1 "$metadata")"
+      echo "Built commit: $(tail -n 1 "$metadata")"
+    else
+      echo 'Local preview: stopped or build identity unavailable'
+    fi
     echo "Tailnet route: $(route)"
-    if loaded; then echo 'Local preview: managed by launchd'; else echo 'Local preview: stopped'; fi
     echo "URL: $url"
     ;;
   stop)
     private_route
     check_plist_owner
     current_route=$(route)
-    [[ -z "$current_route" || "$current_route" == "http://127.0.0.1:$local_port" ]] || {
-      echo "Port $tailnet_port serves another target; leaving it alone." >&2; exit 1;
-    }
-    if [[ -n "$current_route" ]]; then tailscale serve --https="$tailnet_port" off; fi
+    if [[ -n "$current_route" ]]; then
+      [[ -f "$plist" ]] && route_is_ours || {
+        echo "Port $tailnet_port includes another or unowned route; leaving it alone." >&2; exit 1;
+      }
+      tailscale serve --https="$tailnet_port" off
+    fi
     if loaded; then launchctl bootout "$service"; fi
-    rm -f "$plist"
+    rm -f "$plist" "$metadata"
     echo 'OIO phone preview stopped.'
     ;;
   *) echo "Usage: $0 {start|status|stop}" >&2; exit 2 ;;
