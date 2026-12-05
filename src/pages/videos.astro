@@ -11,24 +11,24 @@ const videos = await getLatestVideos(12);
 >
   <section class="py-16">
     <div class="container mx-auto px-4">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4">Videos</h1>
-      <p class="text-xl text-zinc-400 mb-12">All our latest racing content from YouTube</p>
+      <h1 class="text-h3 md:text-h2 font-bold mb-4">Videos</h1>
+      <p class="text-h6 text-steel-light mb-12">All our latest racing content from YouTube</p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {videos.map((video) => (
-          <a href={video.url} target="_blank" rel="noopener" class="bg-zinc-900 rounded-lg overflow-hidden hover:ring-2 hover:ring-zinc-700 transition block">
-            <div class="aspect-video bg-zinc-800 overflow-hidden">
+          <a href={video.url} target="_blank" rel="noopener" class="bg-surface-2 overflow-hidden hover:ring-2 hover:ring-steel transition block">
+            <div class="aspect-video bg-surface-2 overflow-hidden">
               {video.thumbnail && video.thumbnail !== '/placeholder-video.jpg' ? (
                 <img src={video.thumbnail} alt={video.title} class="w-full h-full object-cover" />
               ) : (
                 <div class="w-full h-full flex items-center justify-center">
-                  <p class="text-zinc-600">Video thumbnail</p>
+                  <p class="text-steel-light">Video thumbnail</p>
                 </div>
               )}
             </div>
             <div class="p-4">
               <h3 class="font-semibold mb-2 line-clamp-2">{video.title}</h3>
-              <p class="text-sm text-zinc-400 line-clamp-3">{video.description}</p>
+              <p class="text-caption text-steel-light line-clamp-3">{video.description}</p>
             </div>
           </a>
         ))}

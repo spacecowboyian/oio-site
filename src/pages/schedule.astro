@@ -113,14 +113,14 @@ const upcomingEvents2026 = events2026List.filter((e: any) => !e.oio_results || e
 >
   <section class="py-16">
     <div class="container mx-auto px-4">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4">Race Schedule & Results</h1>
-      <p class="text-xl text-zinc-400 mb-8">OIO Racing events with driver results and achievements</p>
+      <h1 class="text-h3 md:text-h2 font-bold mb-4">Race Schedule & Results</h1>
+      <p class="text-h6 text-steel-light mb-8">OIO Racing events with driver results and achievements</p>
 
       {/* Year Selector */}
       <div class="max-w-4xl mx-auto mb-12">
         <div class="flex items-center gap-4">
-          <label for="yearSelect" class="font-semibold text-zinc-200">Select Year:</label>
-          <select id="yearSelect" data-base-url={import.meta.env.BASE_URL} class="px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 text-white hover:border-zinc-600 cursor-pointer transition" onchange="window.location.href = this.dataset.baseUrl + this.value">
+          <label for="yearSelect" class="font-semibold text-white">Select Year:</label>
+          <select id="yearSelect" data-base-url={import.meta.env.BASE_URL} class="px-4 py-2 bg-surface-2 border border-line text-white hover:border-steel cursor-pointer transition" onchange="window.location.href = this.dataset.baseUrl + this.value">
             {availableYears.map((year) => (
               <option value={year} selected={year === 2026}>
                 {year}
@@ -132,8 +132,8 @@ const upcomingEvents2026 = events2026List.filter((e: any) => !e.oio_results || e
 
       <div class="max-w-4xl mx-auto space-y-12">
         <div>
-          <p class="text-zinc-400 mb-8">Select a year from the dropdown above to view season championships and race events for that year.</p>
-          <a href={`${import.meta.env.BASE_URL}2026`} class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-900/30 text-blue-300 hover:bg-blue-900/50 transition border border-blue-700/50">
+          <p class="text-steel-light mb-8">Select a year from the dropdown above to view season championships and race events for that year.</p>
+          <a href={`${import.meta.env.BASE_URL}2026`} class="inline-flex items-center gap-2 px-4 py-2 bg-white text-black font-bold uppercase text-caption hover:bg-spark transition">
             <span>View 2026 Season</span>
             <span>→</span>
           </a>

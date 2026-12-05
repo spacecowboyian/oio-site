@@ -1,2 +1,76 @@
 @import "tailwindcss";
-@import "./apex.css";
+
+/* =========================================================
+   Apex — OIO Racing design system, as Tailwind sees it.
+
+   Every value comes from /apex/tokens.css, which is generated from the
+   vendored oio-apex tokens.json (scripts/build-apex-css.mjs) and linked by
+   BaseLayout. This file only maps Tailwind names onto those variables; it
+   never carries a value of its own.
+
+   Tailwind's own palette, radii, shadows and type sizes are cleared first,
+   so `bg-zinc-950`, `rounded-lg` or `shadow-md` stop generating anything and
+   cannot drift the site back off Apex.
+   ========================================================= */
+
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+
+  --color-surface: var(--apex-surface);
+  --color-surface-2: var(--apex-surface-2);
+  --color-black: var(--apex-black);
+  --color-white: var(--apex-white);
+  --color-steel-light: var(--apex-steel-light);
+  --color-steel: var(--apex-steel);
+  --color-line: var(--apex-steel-dark);
+  --color-spark: var(--apex-spark);
+  --color-spark-700: var(--apex-spark-700);
+  --color-grit: var(--apex-grit);
+  --color-rust: var(--apex-rust);
+  --color-flag: var(--apex-flag);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: var(--apex-font-helvetica);
+  --font-mono: var(--apex-font-mono);
+
+  --text-caption: var(--apex-text-caption);
+  --text-body: var(--apex-text-body);
+  --text-h6: var(--apex-text-h6);
+  --text-h5: var(--apex-text-h5);
+  --text-h4: var(--apex-text-h4);
+  --text-h3: var(--apex-text-h3);
+  --text-h2: var(--apex-text-h2);
+  --text-h1: var(--apex-text-h1);
+
+  /* Square everywhere; `rounded-full` (Tailwind's built-in) stays for the
+     circle system only. */
+  --radius-none: var(--apex-radius-none);
+}
+
+@layer base {
+  html {
+    background: var(--apex-surface);
+    color: var(--apex-white);
+    font-family: var(--apex-font-helvetica);
+  }
+
+  :where(h1, h2, h3, h4) {
+    font-weight: var(--apex-heading-weight);
+    letter-spacing: var(--apex-heading-tracking);
+    line-height: var(--apex-heading-leading);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--apex-white);
+    outline-offset: 3px;
+  }
+}
