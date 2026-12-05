@@ -198,6 +198,8 @@ pnpm preview
 pnpm astro check
 ```
 
+For phone review of a PR on Ian's tailnet, use the [phone review workflow](docs/phone-review.md).
+
 ## Customization
 
 ### Brand tokens (Apex)
