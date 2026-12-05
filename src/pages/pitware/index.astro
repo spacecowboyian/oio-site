@@ -27,20 +27,19 @@ const featuredCoverUrl = pitwareImageUrl(featuredPost?.coverImage);
       </header>
 
       {featuredPost && (
-        <section class="mb-16 border border-spark bg-surface-2 p-6 md:p-10" aria-labelledby="featured-title">
-          <p class="text-caption uppercase tracking-wide text-spark mb-3">Featured Pitware post</p>
-          <div class:list={['grid gap-6 md:gap-8 md:items-center', { 'md:grid-cols-2': featuredCoverUrl }]}>
+        <section class="mb-16 border border-spark bg-surface-2 overflow-hidden" aria-labelledby="featured-title">
+          <div class:list={['grid', { 'md:grid-cols-2': featuredCoverUrl }]}>
             {featuredCoverUrl && featuredPost.coverImage && (
               <a href={postHref(featuredPost.slug)} class="block bg-surface">
                 <img
                   src={featuredCoverUrl}
                   alt={featuredPost.coverImage.alt ?? ''}
-                  class="w-full aspect-[3/2] object-contain"
+                  class="block w-full h-full min-h-64 aspect-[3/2] md:aspect-auto object-cover"
                   loading="eager"
                 />
               </a>
             )}
-            <div>
+            <div class="p-6 md:p-10 flex flex-col justify-center">
               <h2 id="featured-title" class="text-h3 md:text-h2 font-bold mb-4">
                 <a class="text-white hover:text-steel-light transition" href={postHref(featuredPost.slug)}>
                   {featuredPost.title}
