@@ -73,6 +73,12 @@ export function pitwareImageUrl(value?: PitwareImage, width = 1400): string | nu
   return value?.asset?._ref ? imageBuilder.image(value).width(width).auto('format').url() : null;
 }
 
+export function pitwareImagePosition(value?: PitwareImage): string {
+  const { x, y } = value?.hotspot ?? {};
+  if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) return '50% 50%';
+  return `${Math.max(0, Math.min(100, x * 100))}% ${Math.max(0, Math.min(100, y * 100))}%`;
+}
+
 function renderImage(value: PitwareImage): string {
   if (!value?.asset?._ref) return '';
 
@@ -80,13 +86,11 @@ function renderImage(value: PitwareImage): string {
   const fullSrc = pitwareImageUrl(value, 2400);
   if (!src) return '';
   const alt = escapeHtml(value.alt ?? '');
-  const caption = `<figcaption>${value.caption ? `${escapeHtml(value.caption)} ` : ''}<span class="pitware-prose__image-hint">Open full image ↗</span></figcaption>`;
-  const hotspot = value.hotspot;
-  const position = hotspot && Number.isFinite(hotspot.x) && Number.isFinite(hotspot.y)
-    ? ` style="object-position: ${Math.max(0, Math.min(100, hotspot.x * 100))}% ${Math.max(0, Math.min(100, hotspot.y * 100))}%"`
-    : '';
+  const caption = `<figcaption>${value.caption ? `${escapeHtml(value.caption)} ` : ''}<span class="pitware-prose__image-hint">View larger ↗</span></figcaption>`;
+  const position = ` style="object-position: ${pitwareImagePosition(value)}"`;
+  const thumbnailClass = value.thumbnailFit === 'contain' ? ' pitware-prose__image--contain' : '';
 
-  return `<figure class="pitware-prose__image"><a href="${escapeHtml(fullSrc ?? src)}" target="_blank" rel="noopener noreferrer" aria-label="Open full image: ${alt}"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" decoding="async"${position} /></a>${caption}</figure>`;
+  return `<div class="pitware-prose__clear" aria-hidden="true"></div><figure class="pitware-prose__image${thumbnailClass}"><button type="button" class="pitware-prose__image-trigger" data-lightbox-src="${escapeHtml(fullSrc ?? src)}" data-lightbox-alt="${alt}" data-lightbox-caption="${escapeHtml(value.caption ?? '')}" aria-label="View larger image: ${alt}"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" decoding="async"${position} /></button>${caption}</figure>`;
 }
 
 function renderVideo(value: VideoValue): string {

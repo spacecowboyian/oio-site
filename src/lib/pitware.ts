@@ -25,6 +25,7 @@ export interface PitwarePostSummary {
 export interface PitwareImage {
   alt?: string;
   caption?: string;
+  thumbnailFit?: 'contain' | 'cover';
   asset?: { _ref?: string };
   crop?: Record<string, number>;
   hotspot?: Record<string, number>;

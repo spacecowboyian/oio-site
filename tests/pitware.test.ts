@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getPitwareArchivePosts, type PitwarePostSummary } from '../src/lib/pitware';
-import { formatPitwareDate, pitwareImageUrl, renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
+import { formatPitwareDate, pitwareImagePosition, pitwareImageUrl, renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
 
 const posts: PitwarePostSummary[] = [
   { _id: 'older', title: 'Older note', slug: 'older-note', publishedAt: '2025-04-02' },
@@ -49,6 +49,7 @@ test('a media post renders accessible images, video, and an earlier-post link', 
       alt: 'A labeled wiring diagram on a workbench',
       caption: 'The harness diagram before tracing the fault.',
       hotspot: { x: 0.5, y: 0.35 },
+      thumbnailFit: 'contain',
     },
     {
       _type: 'pitwareVideo',
@@ -61,10 +62,11 @@ test('a media post renders accessible images, video, and an earlier-post link', 
   const html = renderPitwareBody(mediaBody);
   assert.match(html, /href="\/pitware\/earlier-note\/"/);
   assert.match(html, /alt="A labeled wiring diagram on a workbench"/);
-  assert.match(html, /aria-label="Open full image: A labeled wiring diagram on a workbench"/);
-  assert.match(html, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /aria-label="View larger image: A labeled wiring diagram on a workbench"/);
+  assert.match(html, /data-lightbox-src="https:\/\/cdn\.sanity\.io\/images\//);
   assert.match(html, /object-position: 50% 35%/);
-  assert.match(html, /Open full image ↗/);
+  assert.match(html, /pitware-prose__image--contain/);
+  assert.match(html, /View larger ↗/);
   assert.match(html, /The harness diagram before tracing the fault\./);
   assert.match(html, /youtube-nocookie\.com\/embed\/AbCdEf12345/);
   assert.match(html, /title="Bench test"/);
@@ -76,6 +78,12 @@ test('a post image uses its Sanity asset reference and ignores missing assets', 
     pitwareImageUrl({ asset: { _ref: 'image-0123456789abcdef-640x480-jpg' }, alt: 'Workshop shelf' }, 900) ?? '',
     /0123456789abcdef-640x480\.jpg\?w=900/,
   );
+});
+
+test('cover crops follow the editor hotspot and default to center', () => {
+  assert.equal(pitwareImagePosition({ hotspot: { x: 0.25, y: 0.1 } }), '25% 10%');
+  assert.equal(pitwareImagePosition({ hotspot: { x: 2, y: -1 } }), '100% 0%');
+  assert.equal(pitwareImagePosition({ alt: 'No hotspot' }), '50% 50%');
 });
 
 test('relative links remain clickable and unsafe schemes are discarded', () => {

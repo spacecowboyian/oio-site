@@ -115,6 +115,19 @@ export const pitwarePost = defineType({
               validation: (Rule) => Rule.required(),
             }),
             defineField({ name: 'caption', title: 'Caption', type: 'string' }),
+            defineField({
+              name: 'thumbnailFit',
+              title: 'Story thumbnail',
+              type: 'string',
+              options: {
+                list: [
+                  { title: 'Crop to frame', value: 'cover' },
+                  { title: 'Show whole image', value: 'contain' },
+                ],
+                layout: 'radio',
+              },
+              initialValue: 'cover',
+            }),
           ],
         },
         { type: 'pitwareVideo' },
