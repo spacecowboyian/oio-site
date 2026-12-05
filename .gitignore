@@ -26,3 +26,7 @@ pnpm-debug.log*
 
 # generated from src/styles/apex/tokens.json by scripts/build-apex-css.mjs
 public/apex/tokens.css
+
+# Sanity Studio build/runtime output
+sanity/dist/
+sanity/.sanity/

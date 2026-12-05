@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPitwarePost, getPublishedPitwareSlugs } from '../../lib/pitware';
+import { formatPitwareDate, renderPitwareBody } from '../../lib/pitware-render';
+
+export async function getStaticPaths() {
+  const slugs = await getPublishedPitwareSlugs();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+if (!slug) throw new Error('A Pitware post route must include a slug.');
+
+const post = await getPublishedPitwarePost(slug);
+if (!post) throw new Error(`Published Pitware post "${slug}" was not found during the static build.`);
+
+const relatedPosts = (post.relatedPosts ?? []).filter((related): related is NonNullable<typeof related> => Boolean(related?.slug));
+const bodyHtml = renderPitwareBody(post.body);
+---
+
+<BaseLayout title={`${post.title} — Pitware`} description={post.excerpt || `${post.title} — Pitware from OIO Racing.`}>
+  <article class="py-12 md:py-20">
+    <div class="container mx-auto px-4 max-w-4xl">
+      <a
+        class="inline-flex items-center gap-2 text-caption text-steel-light hover:text-white transition mb-10"
+        href={`${import.meta.env.BASE_URL}pitware/`}
+      >
+        <span aria-hidden="true">←</span> All Pitware posts
+      </a>
+
+      <header class="mb-10 md:mb-14 border-b border-line pb-8">
+        {post.topics?.length ? (
+          <ul class="flex flex-wrap gap-2 mb-5" aria-label="Topics">
+            {post.topics.map((topic) => (
+              <li class="border border-line px-3 py-1 text-caption text-steel-light">{topic}</li>
+            ))}
+          </ul>
+        ) : null}
+        <h1 class="text-h2 md:text-h1 font-bold mb-5">{post.title}</h1>
+        <p class="text-caption text-steel-light">
+          <time datetime={post.publishedAt}>{formatPitwareDate(post.publishedAt)}</time>
+        </p>
+        {post.excerpt && <p class="text-h6 text-steel-light mt-6 max-w-3xl">{post.excerpt}</p>}
+      </header>
+
+      <div class="pitware-prose" set:html={bodyHtml} />
+
+      {relatedPosts.length > 0 && (
+        <aside class="mt-16 border-t border-line pt-8" aria-labelledby="related-title">
+          <h2 id="related-title" class="text-h5 font-bold mb-5">Earlier in Pitware</h2>
+          <ul class="space-y-3">
+            {relatedPosts.map((related) => (
+              <li>
+                <a class="text-body text-white hover:text-steel-light transition" href={`${import.meta.env.BASE_URL}pitware/${related.slug}/`}>
+                  {related.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .pitware-prose {
+    max-width: var(--apex-space-sheet-max-width);
+    color: var(--apex-steel-light);
+    font-size: var(--apex-text-body);
+  }
+
+  .pitware-prose > * + * {
+    margin-block-start: var(--apex-space-gutter);
+  }
+
+  .pitware-prose h2,
+  .pitware-prose h3,
+  .pitware-prose h4 {
+    color: var(--apex-white);
+  }
+
+  .pitware-prose a {
+    color: var(--apex-white);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .pitware-prose ul,
+  .pitware-prose ol {
+    padding-inline-start: 1.5em;
+  }
+
+  .pitware-prose ul {
+    list-style: disc;
+  }
+
+  .pitware-prose ol {
+    list-style: decimal;
+  }
+
+  .pitware-prose blockquote {
+    border-inline-start: 2px solid var(--apex-spark);
+    padding-inline-start: 1rem;
+  }
+
+  .pitware-prose__image img,
+  .pitware-prose__video iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pitware-prose__video iframe {
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  .pitware-prose figcaption {
+    margin-block-start: 0.75rem;
+    color: var(--apex-steel-light);
+    font-size: var(--apex-text-caption);
+  }
+</style>
