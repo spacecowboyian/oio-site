@@ -78,6 +78,19 @@ const bodyHtml = renderPitwareBody(post.body);
   .pitware-prose h3,
   .pitware-prose h4 {
     color: var(--apex-white);
+    font-weight: var(--apex-heading-weight);
+  }
+
+  .pitware-prose h2 {
+    font-size: clamp(var(--apex-text-h4), 6vw, var(--apex-text-h2));
+  }
+
+  .pitware-prose h3 {
+    font-size: clamp(var(--apex-text-body), 5vw, var(--apex-text-h3));
+  }
+
+  .pitware-prose h4 {
+    font-size: var(--apex-text-body);
   }
 
   .pitware-prose a {
