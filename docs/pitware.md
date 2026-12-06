@@ -24,6 +24,6 @@ The Astro build uses a read-only Sanity client and the `published` perspective. 
 
 `pnpm build` fetches public content at build time and emits `/pitware/` plus one stable `/pitware/<slug>/` page per published post. Optional `PUBLIC_SANITY_PROJECT_ID` and `PUBLIC_SANITY_DATASET` build variables can override the non-secret defaults (`mxtdl2ha` and `production`).
 
-## Launch gate
+## Launch checklist
 
-Issues #29, #30, and #31 are still editorial holds. The public dataset currently has no published Pitware posts, and this work does not create, stage, or approve any of them. The all-posts review and launch remain blocked until each editorial issue is complete and all three approved posts are available; keep issue #28 open in the meantime.
+Before a Pitware release, approve the posts in issues #29, #30, and #31, publish all three, and select OIO Shop Shelf in Pitware Settings. Verify the 5 Highway ZIP from a signed-out session. Build the site after publication so the static archive and post routes include the approved content, then check the public pages and project links. A Studio content change alone does not rebuild the static site.
