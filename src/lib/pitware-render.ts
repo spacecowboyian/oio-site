@@ -23,7 +23,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#039;');
 }
 
-function safeLink(value?: string): string | null {
+export function safeLink(value?: string): string | null {
   if (!value) return null;
   const href = value.trim();
   if (!href) return null;

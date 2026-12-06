@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getPitwareArchivePosts, type PitwarePostSummary } from '../src/lib/pitware';
-import { formatPitwareDate, pitwareImagePosition, pitwareImageUrl, renderPitwareBody, type PitwarePostBody } from '../src/lib/pitware-render';
+import { formatPitwareDate, pitwareImagePosition, pitwareImageUrl, renderPitwareBody, safeLink, type PitwarePostBody } from '../src/lib/pitware-render';
 
 const posts: PitwarePostSummary[] = [
   { _id: 'older', title: 'Older note', slug: 'older-note', publishedAt: '2025-04-02' },
@@ -78,6 +78,11 @@ test('a post image uses its Sanity asset reference and ignores missing assets', 
     pitwareImageUrl({ asset: { _ref: 'image-0123456789abcdef-640x480-jpg' }, alt: 'Workshop shelf' }, 900) ?? '',
     /0123456789abcdef-640x480\.jpg\?w=900/,
   );
+});
+
+test('a top project link accepts a public URL and rejects script URLs', () => {
+  assert.equal(safeLink('https://github.com/spacecowboyian/oio-shop-shelf'), 'https://github.com/spacecowboyian/oio-shop-shelf');
+  assert.equal(safeLink('javascript:alert(1)'), null);
 });
 
 test('cover crops follow the editor hotspot and default to center', () => {

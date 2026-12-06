@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ImageLightbox from '../../components/ImageLightbox.astro';
 import { getPublishedPitwarePost, getPublishedPitwareSlugs } from '../../lib/pitware';
-import { formatPitwareDate, pitwareImagePosition, pitwareImageUrl, renderPitwareBody } from '../../lib/pitware-render';
+import { formatPitwareDate, pitwareImagePosition, pitwareImageUrl, renderPitwareBody, safeLink } from '../../lib/pitware-render';
 
 export async function getStaticPaths() {
   const slugs = await getPublishedPitwareSlugs();
@@ -17,6 +17,7 @@ if (!post) throw new Error(`Published Pitware post "${slug}" was not found durin
 
 const relatedPosts = (post.relatedPosts ?? []).filter((related): related is NonNullable<typeof related> => Boolean(related?.slug));
 const bodyHtml = renderPitwareBody(post.body);
+const primaryLinkUrl = post.primaryLink?.label ? safeLink(post.primaryLink.url) : null;
 ---
 
 <BaseLayout title={`${post.title} — Pitware`} description={post.excerpt || `${post.title} — Pitware from OIO Racing.`}>
@@ -42,6 +43,16 @@ const bodyHtml = renderPitwareBody(post.body);
           <time datetime={post.publishedAt}>{formatPitwareDate(post.publishedAt)}</time>
         </p>
         {post.excerpt && <p class="text-h6 text-steel-light mt-6 max-w-3xl">{post.excerpt}</p>}
+        {primaryLinkUrl && (
+          <a
+            href={primaryLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-3 mt-6 px-6 py-3 bg-spark text-black font-bold hover:bg-spark-700 transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-spark"
+          >
+            {post.primaryLink?.label} <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </header>
 
       {post.coverImage && pitwareImageUrl(post.coverImage) && (

@@ -52,6 +52,16 @@ export const pitwarePost = defineType({
       rows: 3,
     }),
     defineField({
+      name: 'primaryLink',
+      title: 'Top project link',
+      description: 'Optional button near the start of the post. Add a tested public URL only.',
+      type: 'object',
+      fields: [
+        defineField({ name: 'label', title: 'Button text', type: 'string', validation: (Rule) => Rule.required() }),
+        defineField({ name: 'url', title: 'URL', type: 'url', validation: (Rule) => Rule.required().uri({ scheme: ['https'] }) }),
+      ],
+    }),
+    defineField({
       name: 'coverImage',
       title: 'Post image',
       description: 'Shown on the Pitware index and at the top of the post.',

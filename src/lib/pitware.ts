@@ -40,6 +40,7 @@ export interface PitwareRelatedPost {
 
 export interface PitwarePost extends PitwarePostSummary {
   body: Array<PortableTextBlock | ArbitraryTypedObject>;
+  primaryLink?: { label?: string; url?: string };
   relatedPosts?: Array<PitwareRelatedPost | null>;
 }
 
@@ -65,6 +66,7 @@ const summaryFields = `
 const detailFields = `
   ${summaryFields},
   body,
+  primaryLink,
   "relatedPosts": relatedPosts[]->{ _id, title, "slug": slug.current, publishedAt }
 `;
 
