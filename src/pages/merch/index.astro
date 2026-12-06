@@ -1,5 +1,6 @@
 ---
 import html from '../../../public/oio-site.html?raw';
-const merchHtml = html.replace('<script>function showPage(', "<script>if (!location.hash) location.hash = 'merch';</script><script>function showPage(");
+import { addPitwareNavLink } from '../../lib/legacySiteHtml';
+const merchHtml = addPitwareNavLink(html).replace('<script>function showPage(', "<script>if (!location.hash) location.hash = 'merch';</script><script>function showPage(");
 ---
 <Fragment set:html={merchHtml} />

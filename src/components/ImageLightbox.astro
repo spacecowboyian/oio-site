@@ -1,0 +1,185 @@
+<dialog class="oio-lightbox" data-image-lightbox aria-label="Image viewer" tabindex="-1">
+  <div class="oio-lightbox__panel">
+    <header class="oio-lightbox__header">
+      <span data-lightbox-count aria-live="polite"></span>
+      <button type="button" class="oio-lightbox__close" data-lightbox-close aria-label="Close image viewer">×</button>
+    </header>
+    <div class="oio-lightbox__stage">
+      <button type="button" class="oio-lightbox__nav" data-lightbox-prev aria-label="Previous image">‹</button>
+      <img data-lightbox-image alt="" />
+      <button type="button" class="oio-lightbox__nav" data-lightbox-next aria-label="Next image">›</button>
+    </div>
+    <p class="oio-lightbox__caption" data-lightbox-caption></p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-image-lightbox]');
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-src]'));
+
+  if (dialog && triggers.length > 0) {
+    const image = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
+    const closeButton = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]')!;
+    const prevButton = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]')!;
+    const nextButton = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]')!;
+    let currentIndex = 0;
+    let opener: HTMLButtonElement | null = null;
+
+    function showImage(index: number) {
+      currentIndex = (index + triggers.length) % triggers.length;
+      const trigger = triggers[currentIndex];
+      image.src = trigger.dataset.lightboxSrc ?? '';
+      image.alt = trigger.dataset.lightboxAlt ?? '';
+      caption.textContent = trigger.dataset.lightboxCaption ?? '';
+      count.textContent = `${currentIndex + 1} of ${triggers.length}`;
+      prevButton.disabled = triggers.length < 2;
+      nextButton.disabled = triggers.length < 2;
+    }
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => {
+        opener = trigger;
+        showImage(index);
+        dialog.showModal();
+        dialog.focus();
+      });
+    });
+
+    closeButton.addEventListener('click', () => dialog.close());
+    prevButton.addEventListener('click', () => showImage(currentIndex - 1));
+    nextButton.addEventListener('click', () => showImage(currentIndex + 1));
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showImage(currentIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showImage(currentIndex + 1);
+      }
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      image.removeAttribute('src');
+      opener?.focus();
+    });
+  }
+</script>
+
+<style>
+  .oio-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(96vw, 76rem);
+    max-width: none;
+    max-height: 96dvh;
+    padding: 0;
+    border: 1px solid var(--apex-spark);
+    background: var(--apex-surface-2);
+    color: var(--apex-white);
+  }
+
+  .oio-lightbox::backdrop {
+    background: var(--apex-scrim);
+  }
+
+  .oio-lightbox__panel {
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .oio-lightbox__header,
+  .oio-lightbox__stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .oio-lightbox__header {
+    margin-bottom: 0.75rem;
+    color: var(--apex-steel-light);
+    font-size: var(--apex-text-caption);
+  }
+
+  .oio-lightbox__stage img {
+    display: block;
+    min-width: 0;
+    max-width: calc(100% - 6rem);
+    max-height: calc(96dvh - 10rem);
+    margin-inline: auto;
+    object-fit: contain;
+  }
+
+  .oio-lightbox button {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--apex-white);
+    cursor: pointer;
+    font-size: var(--apex-text-h4);
+    line-height: 1;
+  }
+
+  .oio-lightbox button:hover {
+    color: var(--apex-spark);
+  }
+
+  .oio-lightbox__close:hover {
+    color: var(--apex-white);
+  }
+
+  .oio-lightbox .oio-lightbox__nav {
+    font-size: var(--apex-text-hero-sm);
+  }
+
+  .oio-lightbox button:focus-visible {
+    outline: 2px solid var(--apex-spark);
+    outline-offset: 3px;
+  }
+
+  .oio-lightbox__close:focus-visible {
+    outline-color: var(--apex-white);
+  }
+
+  .oio-lightbox button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .oio-lightbox__caption {
+    margin-top: 0.75rem;
+    color: var(--apex-steel-light);
+    font-size: var(--apex-text-caption);
+    text-align: center;
+  }
+
+  @media (max-width: 40rem) {
+    .oio-lightbox__stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .oio-lightbox__stage img {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      max-width: 100%;
+    }
+
+    .oio-lightbox__stage [data-lightbox-prev] {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .oio-lightbox__stage [data-lightbox-next] {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: end;
+    }
+  }
+</style>

@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ImageLightbox from '../../components/ImageLightbox.astro';
+import { getPublishedPitwarePost, getPublishedPitwareSlugs } from '../../lib/pitware';
+import { formatPitwareDate, pitwareImagePosition, pitwareImageUrl, renderPitwareBody, safeLink } from '../../lib/pitware-render';
+
+export async function getStaticPaths() {
+  const slugs = await getPublishedPitwareSlugs();
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+if (!slug) throw new Error('A Pitware post route must include a slug.');
+
+const post = await getPublishedPitwarePost(slug);
+if (!post) throw new Error(`Published Pitware post "${slug}" was not found during the static build.`);
+
+const relatedPosts = (post.relatedPosts ?? []).filter((related): related is NonNullable<typeof related> => Boolean(related?.slug));
+const bodyHtml = renderPitwareBody(post.body);
+const primaryLinkUrl = post.primaryLink?.label ? safeLink(post.primaryLink.url) : null;
+---
+
+<BaseLayout title={`${post.title} — Pitware`} description={post.excerpt || `${post.title} — Pitware from OIO Racing.`}>
+  <article class="py-12 md:py-20">
+    <div class="container mx-auto px-4 max-w-4xl">
+      <a
+        class="inline-flex items-center gap-2 text-caption text-steel-light hover:text-white transition mb-10"
+        href={`${import.meta.env.BASE_URL}pitware/`}
+      >
+        <span aria-hidden="true">←</span> All Pitware posts
+      </a>
+
+      <header class="mb-10 md:mb-14 border-b border-line pb-8">
+        {post.topics?.length ? (
+          <ul class="flex flex-wrap gap-2 mb-5" aria-label="Topics">
+            {post.topics.map((topic) => (
+              <li class="border border-line px-3 py-1 text-caption text-steel-light">{topic}</li>
+            ))}
+          </ul>
+        ) : null}
+        <h1 class="text-h2 md:text-h1 font-bold mb-5">{post.title}</h1>
+        <p class="text-caption text-steel-light">
+          <time datetime={post.publishedAt}>{formatPitwareDate(post.publishedAt)}</time>
+        </p>
+        {post.excerpt && <p class="text-h6 text-steel-light mt-6 max-w-3xl">{post.excerpt}</p>}
+        {primaryLinkUrl && (
+          <a
+            href={primaryLinkUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-3 mt-6 px-6 py-3 bg-spark text-black font-bold hover:bg-spark-700 transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-spark"
+          >
+            {post.primaryLink?.label} <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </header>
+
+      {post.coverImage && pitwareImageUrl(post.coverImage) && (
+        <figure class="mb-10 md:mb-14">
+          <button
+            type="button"
+            aria-label={`View larger image: ${post.coverImage.alt ?? 'Post cover'}`}
+            data-lightbox-src={pitwareImageUrl(post.coverImage, 2400)}
+            data-lightbox-alt={post.coverImage.alt ?? ''}
+            data-lightbox-caption={post.coverImage.caption ?? ''}
+            class="pitware-cover-trigger block w-full aspect-[3/2] bg-surface-2 bg-center bg-cover bg-no-repeat cursor-zoom-in"
+            style={`background-image: url("${pitwareImageUrl(post.coverImage)}"); background-position: ${pitwareImagePosition(post.coverImage)}`}
+          />
+          {post.coverImage.caption && <figcaption class="mt-3 text-caption text-steel-light">{post.coverImage.caption}</figcaption>}
+        </figure>
+      )}
+
+      <div class="pitware-prose" set:html={bodyHtml} />
+
+      <ImageLightbox />
+
+      {relatedPosts.length > 0 && (
+        <aside class="mt-16 border-t border-line pt-8" aria-labelledby="related-title">
+          <h2 id="related-title" class="text-h5 font-bold mb-5">Earlier in Pitware</h2>
+          <ul class="space-y-3">
+            {relatedPosts.map((related) => (
+              <li>
+                <a class="text-body text-white hover:text-steel-light transition" href={`${import.meta.env.BASE_URL}pitware/${related.slug}/`}>
+                  {related.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .pitware-prose {
+    display: flow-root;
+    max-width: var(--apex-space-sheet-max-width);
+    color: var(--apex-steel-light);
+    font-size: var(--apex-text-body);
+  }
+
+  .pitware-prose > * + * {
+    margin-block-start: var(--apex-space-gutter);
+  }
+
+  .pitware-prose h2,
+  .pitware-prose h3,
+  .pitware-prose h4 {
+    color: var(--apex-white);
+    font-weight: var(--apex-heading-weight);
+  }
+
+  .pitware-prose h2 {
+    font-size: clamp(var(--apex-text-h4), 6vw, var(--apex-text-h2));
+  }
+
+  .pitware-prose h3 {
+    font-size: clamp(var(--apex-text-body), 5vw, var(--apex-text-h3));
+  }
+
+  .pitware-prose h4 {
+    font-size: var(--apex-text-body);
+  }
+
+  .pitware-prose a {
+    color: var(--apex-white);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .pitware-prose ul,
+  .pitware-prose ol {
+    padding-inline-start: 1.5em;
+  }
+
+  .pitware-prose ul {
+    list-style: disc;
+  }
+
+  .pitware-prose ol {
+    list-style: decimal;
+  }
+
+  .pitware-prose blockquote {
+    border-inline-start: 2px solid var(--apex-spark);
+    padding-inline-start: 1rem;
+  }
+
+  .pitware-prose__image img,
+  .pitware-prose__video iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pitware-cover-trigger:focus-visible,
+  .pitware-prose__image-trigger:focus-visible {
+    outline: 2px solid var(--apex-spark);
+    outline-offset: 4px;
+  }
+
+  .pitware-prose__image-trigger {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    cursor: zoom-in;
+  }
+
+  .pitware-prose__clear {
+    clear: both;
+    height: 0;
+    margin: 0 !important;
+  }
+
+  .pitware-prose__image-hint {
+    color: var(--apex-white);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 768px) {
+    .pitware-prose__image {
+      float: left;
+      width: min(42%, 21rem);
+      margin: var(--apex-space-gutter) 2rem 1.5rem 0;
+    }
+
+    .pitware-prose__image:nth-of-type(even) {
+      float: right;
+      margin: var(--apex-space-gutter) 0 1.5rem 2rem;
+    }
+
+    .pitware-prose__image img {
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .pitware-prose__image--contain img {
+      aspect-ratio: auto;
+      object-fit: contain;
+    }
+  }
+
+  .pitware-prose__video iframe {
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  .pitware-prose figcaption {
+    margin-block-start: 0.75rem;
+    color: var(--apex-steel-light);
+    font-size: var(--apex-text-caption);
+  }
+</style>
