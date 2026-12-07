@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OIO Racing — Find Your Own Apex</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/x-icon" href="/favicon.ico"><meta name="description" content="Grassroots racing, real people, and shirts for the cars we love. Meet OIO Racing and explore the merch."><link rel="stylesheet" href="/apex/tokens.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OIO Racing — Find Your Own Apex</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/x-icon" href="/favicon.ico"><meta name="description" content="Grassroots racing, real people, and shirts for the cars we love. Meet OIO Racing and explore the merch."><link rel="stylesheet" href="/apex/tokens.css"><link rel="stylesheet" href="/site-header.css"><script src="/site-header.js" defer></script><style>
 /* Every brand value below reads from /apex/tokens.css, generated from
    oio-apex packages/tokens/tokens.json (see src/styles/apex/SOURCE.json). */
 *{box-sizing:border-box}
@@ -7,14 +7,6 @@ body{margin:0;overflow-x:hidden;background:var(--apex-surface);color:var(--apex-
 a{color:inherit}
 button,a{touch-action:manipulation}
 :focus-visible{outline:2px solid var(--apex-white);outline-offset:3px}
-
-nav{position:sticky;top:0;z-index:10;background:var(--apex-black);border-bottom:1px solid var(--apex-steel-dark)}
-nav .inner{max-width:1440px;margin:auto;padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-nav .logo{width:44px;height:44px;border-radius:var(--apex-radius-circle);display:grid;place-items:center;flex:none;background:var(--apex-white);color:var(--apex-black);font-size:var(--apex-text-caption);font-weight:var(--apex-heading-weight);letter-spacing:var(--apex-heading-tracking);text-decoration:none}
-nav .links{display:flex;gap:1.2rem;align-items:center;font-size:var(--apex-text-caption);text-transform:uppercase;font-weight:var(--apex-heading-weight)}
-nav .links a{text-decoration:none}
-nav .links .watch-link{display:inline-flex;align-items:center;gap:.35em}
-nav .links .watch-link svg{display:block;width:1em;height:1em;fill:currentColor;flex:none}
 
 #home-page,#merch-page{max-width:1440px;margin-inline:auto}
 .wrap{width:min(100% - 2rem,1344px);margin:auto}
@@ -158,9 +150,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem}
   .shirts-heading-row .button{margin:0 auto 1rem 0}
 }
 @media(max-width:600px){
-  nav .inner{position:relative;min-height:70px;justify-content:flex-end;padding-left:calc(1rem + 88px + .75rem)}
-  nav .logo{position:absolute;left:1rem;top:50%;width:88px;height:88px;transform:translateY(-50%);font-size:var(--apex-text-h4)}
-  nav .links{gap:.25rem .7rem;flex-wrap:wrap;justify-content:flex-end}
   .hero{min-height:650px}
   .hero-video{object-position:60% center}
   h1{font-size:clamp(var(--apex-text-h2),12vw,var(--apex-text-hero-sm))}
