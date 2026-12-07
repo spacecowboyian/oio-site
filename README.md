@@ -157,6 +157,29 @@ Area cannot reshuffle the storefront.
 Checkout hands off to Spreadshop via `<slug>-A<ideaId>` deep links; any slug
 resolves and redirects to the canonical one.
 
+### Site-to-shop measurement plan — 2026-12-07
+
+The checked-in `/merch/` markup has 25 Spreadshop handoff links; each link's
+design and sellable IDs match an entry in the generated catalog. The featured
+links are [Toyota TEQ](https://oioracing.myspreadshop.com/toyota+teq+logo-A68a55cb6b0c760220d45f885?productType=175&sellable=AbdBMvrQ8rsD4mL55mzN-175-7&appearance=154)
+and [Datsun Honey Bee](https://oioracing.myspreadshop.com/datsun+honey+bee-A5d89f19b162c5f464e875bc1?productType=812&sellable=N0Qw57VA9XcVmand5r0p-812-7&appearance=388).
+This verifies the source links against the catalog, not their live response:
+the shop host could not be resolved from the review environment, so confirm
+both pages manually from `/merch/` on a network that can reach Spreadshop before
+launch. Do not place an order as part of this check.
+
+| Measure | What it means | No-cost baseline method and current status |
+|---|---|---|
+| Site clicks | A click on a merch link from this site; it does not prove the store loaded. | This repo emits no click events. If existing host analytics provide aggregate outbound-click counts, record those for a fixed date range; otherwise report **not measured**. Do not infer clicks from page views. |
+| Store visits | Visits recorded by Spreadshop, independent of where they came from. | Check the free Spreadshop shop report for visits and referrers, if available, and record its date range and definitions. If unavailable, report **not available**; a click is not a visit. |
+| Confirmed sales | Orders Spreadshop reports as paid or completed. | Use Spreadshop's order report for the same date range. Report store sales separately; without a verified attribution report, do not claim those orders came from this site. |
+
+No baseline counts have been collected. For any future baseline, record only
+aggregate counts and date ranges; use no paid analytics, cookies, pixels, or
+visitor-level identifiers. Do not add tracking parameters unless Spreadshop
+confirms that it supports and reports them. This plan adds no measurement code
+and does not publish the site.
+
 ## Deployment
 
 ### Vercel (Recommended)
