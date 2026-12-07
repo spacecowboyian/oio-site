@@ -1,5 +1,7 @@
 ---
 import html from '../../public/oio-site.html?raw';
-import { addPitwareNavLink } from '../lib/legacySiteHtml';
+import { splitLegacySiteHtml } from '../lib/legacySiteHtml';
+import SiteHeader from '../components/SiteHeader.astro';
+const [before, after] = splitLegacySiteHtml(html, import.meta.env.BASE_URL);
 ---
-<Fragment set:html={addPitwareNavLink(html)} />
+<Fragment set:html={before} /><SiteHeader /><Fragment set:html={after} />

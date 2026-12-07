@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
 
 interface Props {
   title: string;
@@ -16,6 +17,8 @@ const { title, description = "OIO Racing - Grassroots racing that's real, raw, a
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} />
     <link rel="stylesheet" href={`${import.meta.env.BASE_URL}apex/tokens.css`} />
+    <link rel="stylesheet" href={`${import.meta.env.BASE_URL}site-header.css`} />
+    <script is:inline defer src={`${import.meta.env.BASE_URL}site-header.js`}></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
 
@@ -34,25 +37,7 @@ const { title, description = "OIO Racing - Grassroots racing that's real, raw, a
     <meta name="twitter:description" content={description} />
   </head>
   <body class="min-h-screen bg-surface text-white overflow-x-hidden">
-    <!-- Navigation -->
-    <nav class="border-b border-line bg-black sticky top-0 z-50">
-      <div class="container mx-auto px-4 py-4">
-        <div class="flex items-center justify-between">
-          <a href={import.meta.env.BASE_URL} class="text-h6 font-bold text-white hover:text-steel-light transition">
-            <span class="hidden md:inline">OIO Racing</span>
-            <span class="md:hidden">OIO</span>
-          </a>
-          <div class="flex flex-wrap justify-end gap-2 md:gap-6 text-caption md:text-body">
-            <a href={`${import.meta.env.BASE_URL}videos`} class="text-white hover:text-steel-light transition">Videos</a>
-            <a href={`${import.meta.env.BASE_URL}schedule`} class="text-white hover:text-steel-light transition">Schedule</a>
-            <a href={`${import.meta.env.BASE_URL}sponsors`} class="text-white hover:text-steel-light transition">Sponsors</a>
-            <a href={`${import.meta.env.BASE_URL}merch`} class="text-white hover:text-steel-light transition">Merch</a>
-            <a href={`${import.meta.env.BASE_URL}pitware/`} class="text-white hover:text-steel-light transition">Pitware</a>
-            <a href={`${import.meta.env.BASE_URL}contact`} class="text-white hover:text-steel-light transition">Contact</a>
-          </div>
-        </div>
-      </div>
-    </nav>
+    <SiteHeader />
 
     <!-- Main Content -->
     <main>

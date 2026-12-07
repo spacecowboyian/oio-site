@@ -1,6 +1,8 @@
 ---
 import html from '../../../public/oio-site.html?raw';
-import { addPitwareNavLink } from '../../lib/legacySiteHtml';
-const merchHtml = addPitwareNavLink(html).replace('<script>function showPage(', "<script>if (!location.hash) location.hash = 'merch';</script><script>function showPage(");
+import { splitLegacySiteHtml } from '../../lib/legacySiteHtml';
+import SiteHeader from '../../components/SiteHeader.astro';
+const merchHtml = html.replace('<script>function showPage(', "<script>if (!location.hash) location.hash = 'merch';</script><script>function showPage(");
+const [before, after] = splitLegacySiteHtml(merchHtml, import.meta.env.BASE_URL);
 ---
-<Fragment set:html={merchHtml} />
+<Fragment set:html={before} /><SiteHeader /><Fragment set:html={after} />

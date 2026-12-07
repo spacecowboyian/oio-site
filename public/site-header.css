@@ -1,0 +1,103 @@
+.site-nav {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  margin: 12px 0;
+  background: var(--apex-black);
+  border-bottom: 1px solid var(--apex-steel-dark);
+  font-family: var(--apex-font-helvetica);
+}
+.site-nav__bar {
+  position: relative;
+  max-width: 1440px;
+  min-height: 64px;
+  margin: auto;
+  padding: 0 1rem 0 calc(1rem + 88px + 1rem);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.site-nav .site-nav__logo {
+  position: absolute;
+  left: 1rem;
+  top: 32px;
+  transform: translateY(-50%);
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--apex-radius-circle);
+  background: var(--apex-white);
+  color: var(--apex-black);
+  font-size: var(--apex-text-h4);
+  font-weight: var(--apex-heading-weight);
+  letter-spacing: var(--apex-heading-tracking);
+  text-decoration: none;
+}
+.site-nav__links {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: var(--apex-text-caption);
+  font-weight: var(--apex-heading-weight);
+  text-transform: uppercase;
+}
+.site-nav .site-nav__links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 .75rem;
+  color: var(--apex-white);
+  text-decoration: none;
+}
+.site-nav .site-nav__links a:hover,
+.site-nav__toggle:hover { color: var(--apex-steel-light); }
+.site-nav a:focus-visible,
+.site-nav button:focus-visible {
+  outline: 2px solid var(--apex-white);
+  outline-offset: 3px;
+}
+.site-nav .site-nav__logo:focus-visible {
+  outline-color: var(--apex-spark);
+}
+.site-nav__toggle {
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .25rem;
+  border: 0;
+  background: transparent;
+  color: var(--apex-white);
+  font: inherit;
+  font-size: var(--apex-text-caption);
+  font-weight: var(--apex-heading-weight);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.site-nav__toggle:not([hidden]) { display: flex; }
+.site-nav__shift {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.site-nav__dots { fill: currentColor; stroke: none; }
+.site-nav [hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .site-nav { position: relative; top: auto; }
+  .site-nav__bar { flex-wrap: wrap; }
+  .site-nav__toggle,
+  .site-nav__links {
+    font-size: var(--apex-text-body);
+  }
+  .site-nav__links {
+    flex-basis: calc(100% + 88px + 1rem);
+    margin-left: calc(-88px - 1rem);
+    padding: 32px 0 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .site-nav .site-nav__links a { min-height: 48px; }
+}
