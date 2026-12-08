@@ -38,7 +38,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="twitter:description" content={description} />
   </head>
   <body class="min-h-screen bg-surface text-white overflow-x-hidden">
-    <Fragment set:html={renderSiteHeader(import.meta.env.BASE_URL)} />
+    <Fragment set:html={renderSiteHeader(import.meta.env.BASE_URL, Astro.url.pathname)} />
 
     <!-- Main Content -->
     <main>
@@ -63,7 +63,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
             <ul class="space-y-2 text-caption">
               <li><a href={`${import.meta.env.BASE_URL}videos`} class="text-steel-light hover:text-white transition">Videos</a></li>
               <li><a href={`${import.meta.env.BASE_URL}schedule`} class="text-steel-light hover:text-white transition">Schedule</a></li>
-              <li><a href={`${import.meta.env.BASE_URL}sponsors`} class="text-steel-light hover:text-white transition">Sponsors</a></li>
               <li><a href={`${import.meta.env.BASE_URL}merch`} class="text-steel-light hover:text-white transition">Merch</a></li>
               <li><a href={`${import.meta.env.BASE_URL}pitware/`} class="text-steel-light hover:text-white transition">Pitware</a></li>
             </ul>

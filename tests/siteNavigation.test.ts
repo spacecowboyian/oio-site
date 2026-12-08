@@ -14,7 +14,7 @@ function setupHeaderScript(mobile = true) {
     focus: () => { focusReturns++; },
   });
   const menu = new EventTarget();
-  const links = Array.from({ length: 7 }, () => ({}));
+  const links = Array.from({ length: 6 }, () => ({}));
   const header = Object.assign(new EventTarget(), {
     dataset: { open: 'false' },
     contains: (target: unknown) => target === toggle || target === menu || links.some((link) => link === target),
@@ -75,13 +75,12 @@ test('primary destinations share the apparel-first order on every header', () =>
     'Videos',
     'Schedule',
     'Pitware',
-    'Sponsors',
     'Contact',
   ]);
   const header = renderSiteHeader('/preview/');
   assert.match(header, /href="\/preview\/" aria-label="OIO Racing home"/);
   assert.match(header, /src="\/preview\/site-header\.js"/);
-  assert.match(header, /class="site-header__mobile-home" href="\/preview\/">Home/);
+  assert.match(header, /class="site-header__mobile-home" href="\/preview\/" aria-current="location">Home/);
 
   const hrefs = [...header.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([, href, label]) => [label, href]);
   assert.deepEqual(hrefs, [
@@ -89,7 +88,6 @@ test('primary destinations share the apparel-first order on every header', () =>
     ['Videos', '/preview/videos'],
     ['Schedule', '/preview/schedule'],
     ['Pitware', '/preview/pitware/'],
-    ['Sponsors', '/preview/sponsors'],
     ['Contact', '/preview/contact'],
   ]);
 });
@@ -101,10 +99,24 @@ test('mobile toggle exposes accessible state and a six-endpoint shift pattern', 
   const pattern = header.match(/<svg class="site-header__shift-pattern"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
   assert.ok(pattern);
   assert.match(pattern, /<path d="M22 8v40M36 8v40M50 8v40M22 28h28" \/>/);
-  const endpoints = [...pattern.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="3" \/>/g)]
+  const endpoints = [...pattern.matchAll(/<circle class="[^"]*" cx="(\d+)" cy="(\d+)" r="3" \/>/g)]
     .map(([, x, y]) => [Number(x), Number(y)]);
   assert.deepEqual(endpoints, [[22, 8], [36, 8], [50, 8], [22, 48], [36, 48], [50, 48]]);
   assert.equal((pattern.match(/<circle\b/g) ?? []).length, 6);
+});
+
+test('each route lights its numbered gear and Sponsors is absent', () => {
+  const routes = ['/', '/merch/', '/videos', '/schedule', '/pitware/', '/contact'];
+  routes.forEach((route, index) => {
+    const header = renderSiteHeader('/preview/', `/preview${route}`);
+    const pattern = header.match(/<svg class="site-header__shift-pattern"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+    assert.equal((pattern?.match(/class="is-active"/g) ?? []).length, 1, route);
+    const active = [...(pattern?.matchAll(/<circle class="is-active" cx="(\d+)" cy="(\d+)"/g) ?? [])][0];
+    const positions = [[22, 8], [22, 48], [36, 8], [36, 48], [50, 8], [50, 48]];
+    assert.deepEqual(active?.slice(1).map(Number), positions[index], route);
+    assert.doesNotMatch(header, /Sponsors|sponsors/);
+  });
+  assert.match(renderSiteHeader('/', '/pitware/oio-shop-shelf/'), /<circle class="is-active" cx="50" cy="8"/);
 });
 
 test('legacy pages replace their route-specific navigation with the shared header', () => {
