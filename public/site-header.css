@@ -60,8 +60,11 @@
   color: var(--apex-spark);
 }
 
-.site-header__mobile-home,
 .site-header__toggle {
+  display: none;
+}
+
+.site-header__links .site-header__mobile-home {
   display: none;
 }
 
@@ -166,7 +169,7 @@ body:has(#home-page:not([hidden])) .site-header {
     border-bottom: 1px solid color-mix(in srgb, var(--apex-steel-dark) 70%, transparent);
   }
 
-  .site-header__mobile-home {
+  .site-header__links .site-header__mobile-home {
     display: inline-flex;
   }
 
