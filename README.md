@@ -198,6 +198,46 @@ and does not publish the site.
 5. Add environment variables in Netlify dashboard
 6. Deploy
 
+The build uses Netlify's `CONTEXT`: `deploy-preview` and `branch-deploy`
+replace the built robots file with `Disallow: /` and add a site-wide
+`X-Robots-Tag: noindex, nofollow` header via `dist/_headers`. Production and
+ordinary local builds instead use `public/robots.txt` and do not add that
+header. Do not set `CONTEXT` manually in Netlify or override the build command
+to bypass `pnpm build`. Keep review deploys private where possible; robots
+rules are not access control. A manual preview upload must be built with
+`CONTEXT=deploy-preview pnpm build`; never upload that artifact to production.
+The production Netlify URL and custom domain serve the same production
+artifact, so use a deploy preview rather than the production URL for public
+review.
+
+Before cutover, build the merged source and check `dist/robots.txt` allows
+crawling and points to `https://oioracing.com/sitemap-index.xml`, the sitemap
+index and its child sitemap URLs use that origin, and `dist/_headers` does not
+contain a review-only noindex rule. Check a review deploy's `/robots.txt` and
+response headers for the disallow and noindex rules, for example
+`curl -fsS "$REVIEW_URL/robots.txt"` and `curl -fsSI "$REVIEW_URL/"`.
+After making the intended production deploy public, check the actual visitor
+responses, not just files:
+
+```bash
+curl -fsS https://oioracing.com/robots.txt
+curl -fsS https://oioracing.com/sitemap-index.xml
+curl -fsSI https://oioracing.com/
+curl -fsSI https://oioracing.com/robots.txt
+curl -fsSI https://www.oioracing.com/
+curl -fsS https://oioracing.com/ | grep -i 'noindex'
+```
+
+Verify the sitemap URLs are canonical HTTPS URLs, production responses have no
+`X-Robots-Tag: noindex` or robots meta noindex (the last command should find
+no matches), and `www` redirects to the intended canonical host. Also inspect Netlify dashboard-level headers and
+visibility: settings or a previously uploaded artifact can override what the
+source build intends. Before DNS changes, run the same checks against the
+production Netlify visitor URL; after DNS and certificate issuance, repeat them
+on both custom-domain hosts with normal TLS verification. Follow the owner
+approval, sequencing, and rollback plan in issue #21; do not change DNS as part
+of these checks.
+
 ### Daily Rebuilds
 
 Both Vercel and Netlify support scheduled builds to keep YouTube/Instagram content fresh.
