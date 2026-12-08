@@ -14,5 +14,5 @@ export function replaceLegacySiteHeader(html: string, canonicalPath = '/'): stri
 
   return html
     .replace('</head>', `<link rel="canonical" href="https://oioracing.com${canonicalPath}" /></head>`)
-    .replace(header, renderSiteHeader());
+    .replace(header, renderSiteHeader('/', canonicalPath));
 }

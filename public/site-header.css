@@ -56,7 +56,8 @@
 }
 
 .site-header__links a:hover,
-.site-header__links a:focus-visible {
+.site-header__links a:focus-visible,
+.site-header__links a[aria-current] {
   color: var(--apex-spark);
 }
 
@@ -99,7 +100,7 @@ body:has(#home-page:not([hidden])) .site-header {
     height: 72px;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1rem;
+    padding: 0 0 0 1rem;
     border: 0;
     background: transparent;
     color: inherit;
@@ -138,8 +139,8 @@ body:has(#home-page:not([hidden])) .site-header {
   }
 
   .site-header__shift-pattern {
-    width: 58px;
-    height: 48px;
+    width: 44px;
+    height: 36px;
     fill: var(--apex-white);
     stroke: var(--apex-white);
     stroke-linecap: round;
@@ -149,6 +150,11 @@ body:has(#home-page:not([hidden])) .site-header {
 
   .site-header__shift-pattern path {
     fill: none;
+  }
+
+  .site-header__shift-pattern .is-active {
+    fill: var(--apex-spark);
+    stroke: var(--apex-spark);
   }
 
   .site-header__links {
