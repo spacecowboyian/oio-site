@@ -11,6 +11,9 @@ if (header && toggle && menu) {
   };
 
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  header.addEventListener('focusout', (event) => {
+    if (mobileViewport.matches && !header.contains(event.relatedTarget)) setOpen(false);
+  });
   menu.addEventListener('click', (event) => {
     if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
   });

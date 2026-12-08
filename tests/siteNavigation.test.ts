@@ -1,8 +1,73 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { replaceLegacySiteHeader } from '../src/lib/legacySiteHtml';
 import { renderSiteHeader, siteNavigation } from '../src/lib/siteNavigation';
+
+function setupHeaderScript(mobile = true) {
+  const attributes = new Map([['aria-expanded', 'false'], ['aria-label', 'Open menu']]);
+  let focusReturns = 0;
+  const toggle = Object.assign(new EventTarget(), {
+    getAttribute: (name: string) => attributes.get(name),
+    setAttribute: (name: string, value: string) => attributes.set(name, value),
+    focus: () => { focusReturns++; },
+  });
+  const menu = new EventTarget();
+  const links = Array.from({ length: 7 }, () => ({}));
+  const header = Object.assign(new EventTarget(), {
+    dataset: { open: 'false' },
+    contains: (target: unknown) => target === toggle || target === menu || links.some((link) => link === target),
+    querySelector: (selector: string) => selector === '.site-header__toggle' ? toggle : menu,
+  });
+  const document = Object.assign(new EventTarget(), { querySelector: () => header });
+  const viewport = Object.assign(new EventTarget(), { matches: mobile });
+  runInNewContext(readFileSync(new URL('../public/site-header.js', import.meta.url), 'utf8'), {
+    document,
+    window: { matchMedia: () => viewport },
+  });
+  return {
+    header, toggle, links, document,
+    focusReturns: () => focusReturns,
+    leaveFor: (relatedTarget: unknown) =>
+      header.dispatchEvent(Object.assign(new Event('focusout'), { relatedTarget })),
+  };
+}
+
+test('mobile menu preserves focus through every link and closes when focus leaves in either direction', () => {
+  const { header, toggle, links, leaveFor, focusReturns } = setupHeaderScript();
+  toggle.dispatchEvent(new Event('click'));
+  for (const target of [...links, ...links.slice().reverse(), toggle]) {
+    leaveFor(target);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+  }
+  for (const target of [{}, null]) {
+    leaveFor(target);
+    assert.equal(header.dataset.open, 'false');
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(toggle.getAttribute('aria-label'), 'Open menu');
+    assert.equal(focusReturns(), 0);
+    toggle.dispatchEvent(new Event('click'));
+  }
+});
+
+test('mobile menu still supports pointer toggling and Escape with focus return', () => {
+  const { toggle, document, focusReturns } = setupHeaderScript();
+  toggle.dispatchEvent(new Event('click'));
+  toggle.dispatchEvent(new Event('click'));
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  toggle.dispatchEvent(new Event('click'));
+  document.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(focusReturns(), 1);
+});
+
+test('focus leaving the desktop header does not change menu state', () => {
+  const { header, leaveFor, focusReturns } = setupHeaderScript(false);
+  leaveFor({});
+  assert.equal(header.dataset.open, 'false');
+  assert.equal(focusReturns(), 0);
+});
 
 test('primary destinations share the apparel-first order on every header', () => {
   assert.deepEqual(siteNavigation.map(({ label }) => label), [
