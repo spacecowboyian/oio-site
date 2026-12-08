@@ -23,10 +23,9 @@ export function renderSiteHeader(baseUrl = '/'): string {
       <span class="site-header__menu-icon" aria-hidden="true">
         <svg class="site-header__chevron" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg>
         <svg class="site-header__shift-pattern" viewBox="0 0 72 56">
-          <path d="M22 8v40m28-40v40M22 28h28" />
-          <circle cx="22" cy="8" r="3" /><circle cx="50" cy="8" r="3" />
-          <circle cx="22" cy="28" r="3" /><circle cx="50" cy="28" r="3" />
-          <circle cx="22" cy="48" r="3" /><circle cx="50" cy="48" r="3" />
+          <path d="M22 8v40M36 8v40M50 8v40M22 28h28" />
+          <circle cx="22" cy="8" r="3" /><circle cx="36" cy="8" r="3" /><circle cx="50" cy="8" r="3" />
+          <circle cx="22" cy="48" r="3" /><circle cx="36" cy="48" r="3" /><circle cx="50" cy="48" r="3" />
         </svg>
       </span>
     </button>

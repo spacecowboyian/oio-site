@@ -32,8 +32,14 @@ test('primary destinations share the apparel-first order on every header', () =>
 test('mobile toggle exposes accessible state and a six-endpoint shift pattern', () => {
   const header = renderSiteHeader();
   assert.match(header, /aria-label="Open menu" aria-expanded="false" aria-controls="primary-menu"/);
-  assert.equal((header.match(/<circle /g) ?? []).length, 6);
-  assert.match(header, /site-header__chevron/);
+  assert.match(header, /site-header__chevron[\s\S]*site-header__shift-pattern/);
+  const pattern = header.match(/<svg class="site-header__shift-pattern"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+  assert.ok(pattern);
+  assert.match(pattern, /<path d="M22 8v40M36 8v40M50 8v40M22 28h28" \/>/);
+  const endpoints = [...pattern.matchAll(/<circle cx="(\d+)" cy="(\d+)" r="3" \/>/g)]
+    .map(([, x, y]) => [Number(x), Number(y)]);
+  assert.deepEqual(endpoints, [[22, 8], [36, 8], [50, 8], [22, 48], [36, 48], [50, 48]]);
+  assert.equal((pattern.match(/<circle\b/g) ?? []).length, 6);
 });
 
 test('legacy pages replace their route-specific navigation with the shared header', () => {
