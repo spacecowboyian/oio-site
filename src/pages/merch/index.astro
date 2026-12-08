@@ -1,6 +1,6 @@
 ---
 import html from '../../templates/oio-site.html?raw';
 import { replaceLegacySiteHeader } from '../../lib/legacySiteHtml';
-const merchHtml = replaceLegacySiteHeader(html).replace('<script>function showPage(', "<script>if (!location.hash) location.hash = 'merch';</script><script>function showPage(");
+const merchHtml = replaceLegacySiteHeader(html, '/merch/').replace('<script>function showPage(', "<script>if (!location.hash) location.hash = 'merch';</script><script>function showPage(");
 ---
 <Fragment set:html={merchHtml} />
