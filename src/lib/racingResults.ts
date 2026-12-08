@@ -1,0 +1,120 @@
+import archive from '../data/racing-results.json';
+import review from '../data/racing-verification.json';
+
+export const seriesNames = {
+  autocross: 'KCRSCCA Autocross',
+  rallycross: 'KCRSCCA RallyCross',
+  ksrallycross: 'Kansas Region RallyCross',
+};
+type Series = keyof typeof seriesNames;
+type DriverResult = {
+  driver?: string;
+  name?: string;
+  class: string;
+  position: number | null;
+  position_in_class?: number | null;
+  trophy_eligible?: boolean;
+  notes?: string;
+};
+type Event = {
+  event_number: number | string;
+  date: string;
+  title?: string;
+  event_name?: string;
+  url?: string;
+  source_url?: string;
+  results?: DriverResult[];
+  oio_drivers?: DriverResult[];
+};
+type Standing = {
+  driver: string;
+  class: string;
+  class_name?: string;
+  class_full?: string;
+  position: number;
+};
+type Season = { source_url?: string; oio_drivers?: Standing[] };
+type SeriesData = Record<string, { events?: Event[] }> & {
+  season_standings?: Record<string, Season | string>;
+};
+
+const data = archive as unknown as Record<Series, SeriesData>;
+const members: Record<string, string> = review.members;
+const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
+export const resultYears = [...new Set(
+  Object.keys(seriesNames).flatMap(series =>
+    Object.keys(data[series as Series]).filter(year => /^\d{4}$/.test(year))),
+)].sort((a, b) => Number(b) - Number(a));
+
+export function officialSource(url: string) {
+  const parsed = new URL(url);
+  if (!['kcrscca.org', 'www.kcrscca.org', 'www.ksscca.org', 'ksscca.org'].includes(parsed.hostname)) {
+    throw new Error('Unexpected racing results source');
+  }
+  parsed.protocol = 'https:';
+  parsed.hostname = parsed.hostname.includes('kcrscca') ? 'www.kcrscca.org' : 'www.ksscca.org';
+  return parsed.href;
+}
+
+export function getYearResults(year: string) {
+  const awards = (Object.keys(seriesNames) as Series[]).flatMap(series => {
+    const season = data[series].season_standings?.[year] as Season | undefined;
+    return (reviewedAwards[series]?.[year] ?? []).map(([driver, classCode, marker]) => {
+      const position = Number.parseInt(marker, 10);
+      const standing = season?.oio_drivers?.find(row =>
+        row.driver === driver && row.class === classCode && row.position === position);
+      if (!standing || !season?.source_url || !Object.hasOwn(members, driver)) {
+        throw new Error(`Reviewed season result no longer matches archive: ${series}/${year}/${driver}`);
+      }
+      return {
+        driver, series: seriesNames[series], classCode: classCode.toUpperCase(),
+        className: standing.class_name ?? standing.class_full ?? classCode.toUpperCase(),
+        position, marker, trophy: marker.endsWith('T'), champion: position === 1,
+        image: members[driver], source: officialSource(season.source_url),
+      };
+    });
+  });
+
+  let withheldEvents = 0;
+  const events = (Object.keys(seriesNames) as Series[]).flatMap(series =>
+    (data[series][year]?.events ?? []).flatMap(event => {
+      if (review.unavailable_events.some(([s, y, n]) =>
+        s === series && y === year && n === event.event_number)) {
+        withheldEvents++;
+        return [];
+      }
+      const results = (event.results ?? event.oio_drivers ?? []).flatMap(result => {
+        const driver = result.driver ?? result.name ?? '';
+        if (!Object.hasOwn(members, driver)) return [];
+        const correction = review.event_corrections.find(([s, y, n, d]) =>
+          s === series && y === year && n === event.event_number && d === driver);
+        const marker = correction?.[4];
+        if (correction && marker === null) return [];
+        const position = typeof marker === 'string'
+          ? Number.parseInt(marker, 10) : result.position_in_class ?? result.position;
+        const trophy = typeof marker === 'string' ? marker.endsWith('T') : result.trophy_eligible;
+        return [{
+          driver, classCode: typeof correction?.[5] === 'string' ? correction[5] : result.class.toUpperCase(), position,
+          trophy: trophy ?? null,
+          finish: position === null ? (/DNS/i.test(result.notes ?? '') ? 'DNS' : 'Unclassified') : String(position),
+        }];
+      });
+      const url = event.source_url || event.url;
+      if (!results.length || !url) return [];
+      return [{
+        series: seriesNames[series], title: event.title ?? event.event_name ?? `Event ${event.event_number}`,
+        date: event.date, source: officialSource(url), results,
+      }];
+    }),
+  ).sort((a, b) => a.date.localeCompare(b.date));
+
+  const sources = (['autocross', 'rallycross'] as const).flatMap(series => {
+    const season = data[series].season_standings?.[year] as Season | undefined;
+    if (!season?.source_url) return [];
+    return [{
+      series: seriesNames[series], source: officialSource(season.source_url),
+      provisional: series === 'rallycross' && year === '2024',
+    }];
+  });
+  return { awards, events, sources, withheldEvents };
+}
