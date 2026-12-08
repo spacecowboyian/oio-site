@@ -7,13 +7,13 @@ import { getYearResults, officialSource, resultYears } from '../src/lib/racingRe
 
 test('all existing year URLs remain available, including years without season awards', () => {
   assert.deepEqual(resultYears, ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017']);
-  for (const year of ['2017', '2020', '2024', '2026']) {
+  for (const year of ['2017', '2024', '2026']) {
     assert.equal(getYearResults(year).awards.length, 0, year);
   }
 });
 
 test('only individually reviewed season standings become awards', () => {
-  const expected = { 2018: 2, 2019: 3, 2021: 5, 2022: 1, 2023: 1, 2025: 3 };
+  const expected = { 2018: 5, 2019: 6, 2020: 3, 2021: 5, 2022: 1, 2023: 1, 2025: 6 };
   for (const [year, count] of Object.entries(expected)) {
     assert.equal(getYearResults(year).awards.length, count, year);
   }
@@ -58,7 +58,7 @@ test('each season award has its cited official source and an already-public rost
   const roster = readFileSync(new URL('../public/preview/team/index.html', import.meta.url), 'utf8');
   for (const year of resultYears) {
     for (const award of getYearResults(year).awards) {
-      assert.match(award.source, /^https:\/\/www\.kcrscca\.org\//);
+      assert.match(award.source, /^https:\/\/www\.(?:kcrscca|ksscca)\.org\//);
       assert.ok(existsSync(new URL(`../public/${award.image}`, import.meta.url)));
       assert.ok(roster.includes(award.image.replace('preview/', '../')));
     }
@@ -89,6 +89,21 @@ test('later event schema retains explicit trophies without inferring one from a 
     .find(row => row.driver === 'Richard Thompson')?.trophy, true);
 });
 
+test('recovered Kansas final standings are independent of event trophies', () => {
+  const awards = getYearResults('2020').awards;
+  assert.equal(awards.length, 3);
+  assert.ok(awards.every(award => award.series === 'Kansas Region RallyCross'));
+  assert.deepEqual(awards.map(award => [award.driver, award.classCode, award.marker]), [
+    ['Ian Jennings', 'PF', '1T'],
+    ['Ryan Redenbaugh', 'MR', '1T'],
+    ['Richard Thompson', 'MA', '4T'],
+  ]);
+  assert.ok(awards.every(award => award.source.endsWith('/2020rx__points.htm')));
+  const genesis = getYearResults('2018').events.find(event => event.title === 'Genesis')!;
+  assert.ok(genesis.source.endsWith('/2018/03/genesis_fin.htm'));
+  assert.equal(genesis.results[0].trophy, true);
+});
+
 test('unavailable sources stay unpublished, and missing years stay empty', () => {
   const year = getYearResults('2026');
   assert.equal(year.withheldEvents, 1);
@@ -96,6 +111,17 @@ test('unavailable sources stay unpublished, and missing years stay empty', () =>
   assert.equal(getYearResults('2020').withheldEvents, 7);
   assert.deepEqual(getYearResults('2016').awards, []);
   assert.deepEqual(getYearResults('2016').events, []);
+});
+
+test('new archive events cannot silently bypass source review', () => {
+  const events = archive.rallycross['2026'].events;
+  events.push({ ...events[0], event_number: 99 });
+  try {
+    assert.deepEqual(getYearResults('2026').events, []);
+    assert.equal(getYearResults('2026').withheldEvents, 2);
+  } finally {
+    events.pop();
+  }
 });
 
 test('source links use checked HTTPS regional hosts and reject unrelated hosts', () => {

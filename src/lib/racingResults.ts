@@ -41,6 +41,7 @@ type SeriesData = Record<string, { events?: Event[] }> & {
 const data = archive as unknown as Record<Series, SeriesData>;
 const members: Record<string, string> = review.members;
 const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
+const reviewedEvents = review.reviewed_events as Record<Series, Record<string, (number | string)[]>>;
 export const resultYears = [...new Set(
   Object.keys(seriesNames).flatMap(series =>
     Object.keys(data[series as Series]).filter(year => /^\d{4}$/.test(year))),
@@ -78,12 +79,13 @@ export function getYearResults(year: string) {
   let withheldEvents = 0;
   const events = (Object.keys(seriesNames) as Series[]).flatMap(series =>
     (data[series][year]?.events ?? []).flatMap(event => {
-      if (review.unavailable_events.some(([s, y, n]) =>
-        s === series && y === year && n === event.event_number)) {
+      const rawResults = event.results ?? event.oio_drivers ?? [];
+      if (!rawResults.some(result => Object.hasOwn(members, result.driver ?? result.name ?? ''))) return [];
+      if (!reviewedEvents[series][year]?.includes(event.event_number)) {
         withheldEvents++;
         return [];
       }
-      const results = (event.results ?? event.oio_drivers ?? []).flatMap(result => {
+      const results = rawResults.flatMap(result => {
         const driver = result.driver ?? result.name ?? '';
         if (!Object.hasOwn(members, driver)) return [];
         const correction = review.event_corrections.find(([s, y, n, d]) =>
@@ -108,7 +110,7 @@ export function getYearResults(year: string) {
     }),
   ).sort((a, b) => a.date.localeCompare(b.date));
 
-  const sources = (['autocross', 'rallycross'] as const).flatMap(series => {
+  const sources = (Object.keys(seriesNames) as Series[]).flatMap(series => {
     const season = data[series].season_standings?.[year] as Season | undefined;
     if (!season?.source_url) return [];
     return [{

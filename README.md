@@ -50,7 +50,7 @@ pnpm preview
 `src/data/racing-results.json` is a source archive, not a public roster. Its raw
 records may include non-members. `src/data/racing-verification.json` records the
 public team roster/image evidence, individually reviewed season award markers,
-event corrections, and unavailable sources. `src/lib/racingResults.ts` is the
+reviewed events, and source corrections. `src/lib/racingResults.ts` is the
 shared public projection for Schedule and the preserved year routes.
 
 Before adding a season highlight, check the official standings linked in the
@@ -59,7 +59,10 @@ membership, and reuse an already-public approved image. A first-place season
 standing is distinct from a published `T` trophy marker. Event wins and event
 `T` markers must never establish season awards. The cited 2024 rallycross page is
 an October snapshot, so its season awards remain withheld. Missing standings and
-event sources stay unpublished rather than being reconstructed.
+event sources stay unpublished rather than being reconstructed. New archive
+events require an explicit entry in `reviewed_events` before they can appear.
+Final Kansas Region standings for 2018, 2019, 2020, and 2025 and three moved
+event-source URLs were recovered through the region's public results archive.
 
 Run `pnpm exec tsx --test tests/racingResults.test.ts` for results regressions.
 Before release, also check Schedule, all year links, official source links,

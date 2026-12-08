@@ -74,7 +74,7 @@ const base = import.meta.env.BASE_URL;
     <section aria-labelledby="source-notes" class="results-section source-notes">
       <h2 id="source-notes">Sources &amp; coverage</h2>
       <p>Checked December 8, 2026. Only verified OIO members are shown. Historical coverage is incomplete; unavailable standings are not reconstructed from event trophies.</p>
-      {withheldEvents > 0 && <p>{withheldEvents} archived event {withheldEvents === 1 ? 'source is' : 'sources are'} currently unavailable. Those results remain unpublished pending verification.</p>}
+      {withheldEvents > 0 && <p>{withheldEvents} archived {withheldEvents === 1 ? 'event awaits' : 'events await'} source verification. Unavailable or unreviewed results remain unpublished.</p>}
       {sources.length === 0 && <p>No verified season awards are available for this year.</p>}
       <ul>
         {sources.map(source => (
@@ -84,7 +84,7 @@ const base = import.meta.env.BASE_URL;
           </li>
         ))}
       </ul>
-      <p>Kansas Region season awards are not verified; its event finishes above are separate results.</p>
+      {!sources.some(source => source.series === 'Kansas Region RallyCross') && <p>No Kansas Region season awards have been verified for this year.</p>}
       <nav aria-label="Results years" class="year-links">
         {resultYears.map(linkYear => <a href={`${base}${linkYear}/`} aria-current={linkYear === year ? 'page' : undefined}>{linkYear}</a>)}
       </nav>

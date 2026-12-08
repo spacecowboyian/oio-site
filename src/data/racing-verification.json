@@ -15,9 +15,9 @@
     "Season rows below are [driver, class, source position marker], checked against the official source_url in racing-results.json. Only these reviewed rows may become season highlights.",
     "2018 and 2021 rallycross standings show first-place class standings without T markers: publish the class championship, not a physical trophy claim.",
     "2024 rallycross is an October 11 snapshot through E7, not verified year-end standings; withhold its season awards.",
-    "No Kansas Region season standings are cited in the archive. Kansas event finishes do not establish season awards.",
-    "Event corrections are [series, year, event number, driver, source position marker]. null excludes an unsupported record. DNS is not a classified finish.",
-    "Unavailable event sources returned 404 during review. Keep their raw records private, without inventing replacements."
+    "Kansas Region final season sources were recovered from its official RallyCross schedule/results archive and added to racing-results.json. Kansas event finishes do not establish season awards.",
+    "Event corrections are [series, year, event number, driver, source position marker, optional corrected class]. null excludes an unsupported record. DNS is not a classified finish.",
+    "reviewed_events identifies the archive events checked against their official source_url or url. Unlisted events with raw member results returned 404 during review; future additions also require review before publication."
   ],
   "season_awards": {
     "autocross": {
@@ -33,22 +33,44 @@
       "2021": [["Ryan Redenbaugh", "mr", "1"]],
       "2023": [["Ryan Redenbaugh", "mr", "1T"]],
       "2025": [["Ian Jennings", "mr", "2T"], ["Miles Smith", "mr", "4T"], ["Ryan Redenbaugh", "mf", "3T"]]
+    },
+    "ksrallycross": {
+      "2018": [["Ian Jennings", "pf", "2T"], ["Ryan Redenbaugh", "mr", "1T"], ["Richard Thompson", "ma", "1T"]],
+      "2019": [["Ian Jennings", "pf", "3T"], ["Ryan Redenbaugh", "mr", "3T"], ["Richard Thompson", "ma", "4T"]],
+      "2020": [["Ian Jennings", "pf", "1T"], ["Ryan Redenbaugh", "mr", "1T"], ["Richard Thompson", "ma", "4T"]],
+      "2025": [["Richard Thompson", "sr", "1T"], ["Ryan Redenbaugh", "mf", "1T"], ["Ian Jennings", "mr", "1T"]]
     }
   },
-  "unavailable_events": [
-    ["autocross", "2020", 3],
-    ["autocross", "2020", 4],
-    ["autocross", "2020", 10],
-    ["autocross", "2020", 11],
-    ["autocross", "2020", "MiDiv Day 1"],
-    ["autocross", "2020", "MiDiv Day 2"],
-    ["rallycross", "2020", 3],
-    ["rallycross", "2021", 7],
-    ["rallycross", "2026", 1],
-    ["ksrallycross", "2018", 1],
-    ["ksrallycross", "2018", 2],
-    ["ksrallycross", "2025", 4]
-  ],
+  "reviewed_events": {
+    "autocross": {
+      "2017": [1, 3, 4, 9, 11, 12],
+      "2018": [5, 9, 10],
+      "2019": [1, 2, 4, 6, 8, 10, 11],
+      "2021": [1, 2, 4, 5, 6, 7, 8, 9, 10],
+      "2022": [1, 2, 5, 6, 7, 8, 9, 10],
+      "2023": [2, 3, 4, 6, 7, 8],
+      "2024": [1, 2, 4, 8, 10]
+    },
+    "rallycross": {
+      "2017": [4, 5],
+      "2018": [2, 3, 4, 6, 7, 8],
+      "2019": [3, 5, 1, 8, "Turkey Jive"],
+      "2020": [1, 4, 6, 7, 8, 9],
+      "2021": [3, 5, 8, 9, 10, 12, 13],
+      "2022": [3, 4, 7, 9],
+      "2023": [1, 3, 4, 8, 10],
+      "2024": [1, 3, 4, 5, 6, 7],
+      "2025": [1, 2, 3, 6, 7, 8, 9, 10]
+    },
+    "ksrallycross": {
+      "2018": [1, 2, 3, 4, 5],
+      "2019": [1, 3],
+      "2020": [1, 2, 3, 4],
+      "2021": [1, 2],
+      "2024": [1, 2, 3],
+      "2025": [1, 2, 3, 4, 5]
+    }
+  },
   "event_corrections": [
     ["autocross", "2019", 6, "Ryan Redenbaugh", "2"],
     ["autocross", "2019", 8, "Ryan Redenbaugh", "3T"],
@@ -73,6 +95,11 @@
     ["rallycross", "2025", 10, "Ryan Redenbaugh", "2T"],
     ["rallycross", "2025", 10, "Ian Jennings", "7"],
     ["rallycross", "2025", 10, "Hudson Smith", "8"],
+    ["ksrallycross", "2018", 1, "Ryan Redenbaugh", "2T"],
+    ["ksrallycross", "2018", 1, "Richard Thompson", "3"],
+    ["ksrallycross", "2018", 2, "Ian Jennings", "3T"],
+    ["ksrallycross", "2018", 2, "Ryan Redenbaugh", "2T"],
+    ["ksrallycross", "2018", 2, "Richard Thompson", "3"],
     ["ksrallycross", "2018", 3, "Ryan Redenbaugh", "2T"],
     ["ksrallycross", "2018", 3, "Richard Thompson", "1T"],
     ["ksrallycross", "2018", 4, "Ryan Redenbaugh", "2T"],
@@ -102,6 +129,8 @@
     ["ksrallycross", "2025", 3, "Ian Jennings", "1T"],
     ["ksrallycross", "2025", 3, "Ryan Redenbaugh", "2T"],
     ["ksrallycross", "2025", 3, "Richard Thompson", "1T"],
+    ["ksrallycross", "2025", 4, "Ryan Redenbaugh", "1T"],
+    ["ksrallycross", "2025", 4, "Richard Thompson", "1T"],
     ["ksrallycross", "2025", 5, "Ian Jennings", "4"],
     ["ksrallycross", "2025", 5, "Ryan Redenbaugh", "1T"],
     ["ksrallycross", "2025", 5, "Richard Thompson", "3T"]
