@@ -1,11 +1,12 @@
-const navEnd = '</div></div></nav>';
+import { renderSiteHeader } from './siteNavigation';
 
-export function addPitwareNavLink(html: string): string {
-  const firstNavEnd = html.indexOf(navEnd);
+export function replaceLegacySiteHeader(html: string): string {
+  const header = /<nav>[\s\S]*?<\/nav>/g;
+  const matches = html.match(header);
 
-  if (firstNavEnd === -1 || html.indexOf(navEnd, firstNavEnd + navEnd.length) !== -1) {
-    throw new Error('Could not add the Pitware link to the legacy site navigation.');
+  if (matches?.length !== 1) {
+    throw new Error('Could not replace the legacy site navigation.');
   }
 
-  return html.replace(navEnd, `<a href="/pitware/">Pitware</a>${navEnd}`);
+  return html.replace(header, renderSiteHeader());
 }
