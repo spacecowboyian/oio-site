@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { title, description = "OIO Racing - Grassroots racing that's real, raw, and worth following." } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!DOCTYPE html>
@@ -24,6 +25,7 @@ const { title, description = "OIO Racing - Grassroots racing that's real, raw, a
     <!-- SEO Meta Tags -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
 
     <!-- OpenGraph Meta Tags -->
     <meta property="og:title" content={title} />

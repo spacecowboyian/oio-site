@@ -1,6 +1,6 @@
 import { renderSiteHeader } from './siteNavigation';
 
-export function replaceLegacySiteHeader(html: string): string {
+export function replaceLegacySiteHeader(html: string, canonicalPath = '/'): string {
   const header = /<nav>[\s\S]*?<\/nav>/g;
   const matches = html.match(header);
 
@@ -8,5 +8,11 @@ export function replaceLegacySiteHeader(html: string): string {
     throw new Error('Could not replace the legacy site navigation.');
   }
 
-  return html.replace(header, renderSiteHeader());
+  if (!html.includes('</head>') || !canonicalPath.startsWith('/')) {
+    throw new Error('Could not set the canonical URL for the legacy page.');
+  }
+
+  return html
+    .replace('</head>', `<link rel="canonical" href="https://oioracing.com${canonicalPath}" /></head>`)
+    .replace(header, renderSiteHeader());
 }
