@@ -233,7 +233,7 @@ Every brand value (color, type, shape, spacing, motion) comes from the Apex desi
 - `pnpm sync:apex [ref]` re-vendors it from a branch, tag, or SHA (default `main`, requires `gh`).
 - `scripts/build-apex-css.mjs` generates `public/apex/tokens.css` (`--apex-*` variables). It runs on every `pnpm dev` and `pnpm build`, and the output is gitignored.
 - `src/styles/global.css` maps Tailwind's theme onto those variables (`bg-surface`, `text-steel-light`, `border-line`, `text-h3`, …). Tailwind's default palette, radii, and shadows are cleared, so `bg-zinc-*` or `rounded-lg` generate nothing.
-- The homepage (`public/oio-site.html`) links `/apex/tokens.css` and uses the `--apex-*` variables directly.
+- The homepage template (`src/templates/oio-site.html`) links `/apex/tokens.css` and uses the `--apex-*` variables directly.
 
 If the site needs a brand value Apex lacks, add the role to oio-apex first, then sync.
 

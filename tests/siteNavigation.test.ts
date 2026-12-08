@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { replaceLegacySiteHeader } from '../src/lib/legacySiteHtml';
 import { renderSiteHeader, siteNavigation } from '../src/lib/siteNavigation';
@@ -45,4 +46,23 @@ test('legacy pages replace their route-specific navigation with the shared heade
 test('legacy header replacement rejects missing or duplicate navigation', () => {
   assert.throws(() => replaceLegacySiteHeader('<main />'), /Could not replace the legacy site navigation/);
   assert.throws(() => replaceLegacySiteHeader('<nav></nav><nav></nav>'), /Could not replace the legacy site navigation/);
+});
+
+test('legacy template is private and can still render the shared header', () => {
+  assert.equal(existsSync(new URL('../public/oio-site.html', import.meta.url)), false);
+  const template = readFileSync(new URL('../src/templates/oio-site.html', import.meta.url), 'utf8');
+  const html = replaceLegacySiteHeader(template);
+  assert.match(html, /aria-label="Primary"/);
+  assert.match(html, /id="home-page"/);
+  assert.match(html, /id="merch-page"/);
+});
+
+test('mobile menu is constrained and aligned for scrolling', () => {
+  const css = readFileSync(new URL('../public/site-header.css', import.meta.url), 'utf8');
+  const mobileMenu = css.match(/@media \(max-width: 800px\)[\s\S]*?\.site-header__links\s*\{([^}]*)\}/)?.[1];
+  assert.ok(mobileMenu);
+  assert.match(mobileMenu, /justify-content:\s*flex-start/);
+  assert.match(mobileMenu, /max-height:\s*calc\(100vh - 72px\)/);
+  assert.match(mobileMenu, /max-height:\s*calc\(100dvh - 72px\)/);
+  assert.match(mobileMenu, /overflow-y:\s*auto/);
 });
