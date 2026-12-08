@@ -1,5 +1,5 @@
 ---
-import html from '../../public/oio-site.html?raw';
-import { addPitwareNavLink } from '../lib/legacySiteHtml';
+import html from '../templates/oio-site.html?raw';
+import { replaceLegacySiteHeader } from '../lib/legacySiteHtml';
 ---
-<Fragment set:html={addPitwareNavLink(html)} />
+<Fragment set:html={replaceLegacySiteHeader(html)} />
