@@ -4,6 +4,24 @@ const menu = header?.querySelector('.site-header__links');
 const mobileViewport = window.matchMedia('(max-width: 800px)');
 
 if (header && toggle && menu) {
+  const hasLegacyPages = Boolean(document.getElementById('home-page') && document.getElementById('merch-page'));
+  const syncActiveGear = () => {
+    const gear = hasLegacyPages
+      ? (window.location.hash === '#merch' ? 2 : 1)
+      : Number(header.dataset.activeGear);
+    header.dataset.activeGear = String(gear);
+    header.querySelectorAll('.site-header__shift-pattern circle[data-gear]').forEach((dot) => {
+      dot.classList.toggle('is-active', Number(dot.dataset.gear) === gear);
+    });
+    header.querySelectorAll('.site-header__home[data-gear], .site-header__links a[data-gear]').forEach((link) => {
+      if (Number(link.dataset.gear) === gear) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  syncActiveGear();
+  if (hasLegacyPages) window.addEventListener('hashchange', syncActiveGear);
+
   const setOpen = (open) => {
     header.dataset.open = String(open);
     toggle.setAttribute('aria-expanded', String(open));
