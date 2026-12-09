@@ -4,8 +4,8 @@ import currentStandings from '../data/racing-current-standings.json';
 import review from '../data/racing-verification.json';
 
 export const seriesNames = {
-  autocross: 'KCRSCCA Autocross',
-  rallycross: 'KCRSCCA RallyCross',
+  autocross: 'KC Region Autocross',
+  rallycross: 'KC Region RallyCross',
   ksrallycross: 'Kansas Region RallyCross',
   ksautocross: 'Kansas Region Autocross',
 };
@@ -82,6 +82,15 @@ export function officialSource(url: string) {
   return parsed.href;
 }
 
+function displayLabel(label: string) {
+  return label.replace(/\bKCRSCCA\b/g, 'KC Region');
+}
+
+function compareRegionAndPlace(a: { source: string; position: number }, b: { source: string; position: number }) {
+  const region = (source: string) => new URL(source).hostname === 'www.kcrscca.org' ? 0 : 1;
+  return region(a.source) - region(b.source) || a.position - b.position;
+}
+
 export function placeWords(position: number): string {
   const cardinal = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   const ordinal = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
@@ -107,6 +116,7 @@ export function getUpcomingEvents(year: string, today = new Date(), activeYear =
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   return year === activeYear
     ? upcomingEvents.filter(event => event.year === year && event.date >= date)
+      .map(event => ({ ...event, title: displayLabel(event.title) }))
     : [];
 }
 
@@ -136,7 +146,7 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
         drivers.set(standing.driver, driver);
       }
       driver.standings.push({
-        series: series.name,
+        series: displayLabel(series.name),
         className: standing.class,
         position: standing.position,
         tied: standing.tied ?? false,
@@ -153,6 +163,7 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
     if (aIndex !== -1 || bIndex !== -1) return (aIndex === -1 ? homepageDrivers.length : aIndex) - (bIndex === -1 ? homepageDrivers.length : bIndex);
     return a.driver.localeCompare(b.driver);
   });
+  orderedDrivers.forEach(driver => driver.standings.sort(compareRegionAndPlace));
 
   return {
     asOf: currentStandings.as_of,
@@ -191,7 +202,7 @@ export function getYearResults(year: string, activeYear = currentYear) {
       driver,
       image: members[driver],
       awards: awards.filter(award => award.driver === driver)
-        .sort((a, b) => a.position - b.position),
+        .sort(compareRegionAndPlace),
     }));
 
   let withheldEvents = 0;
@@ -225,7 +236,7 @@ export function getYearResults(year: string, activeYear = currentYear) {
       const url = event.source_url || event.url;
       if (!results.length || !url) return [];
       return [{
-        series: seriesNames[series], title: event.title ?? event.event_name ?? `Event ${event.event_number}`,
+        series: seriesNames[series], title: displayLabel(event.title ?? event.event_name ?? `Event ${event.event_number}`),
         date: event.date, source: officialSource(url), results,
       }];
     }),

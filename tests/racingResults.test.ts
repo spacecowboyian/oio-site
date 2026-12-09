@@ -88,7 +88,7 @@ test('all existing year URLs remain available, including years without season aw
   }
 });
 
-test('season awards follow homepage order, then alphabetical order, with placements grouped', () => {
+test('season awards follow homepage order, then alphabetical order, with region and placement grouped', () => {
   assert.deepEqual(getYearResults('2025').driverAwards.map(driver => driver.driver),
     ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson', 'Miles Smith']);
   assert.deepEqual(getYearResults('2019').driverAwards.map(driver => driver.driver),
@@ -96,13 +96,36 @@ test('season awards follow homepage order, then alphabetical order, with placeme
   const { awards, driverAwards } = getYearResults('2021');
   assert.deepEqual(driverAwards.map(driver => driver.driver), ['Ian Jennings', 'Ryan Redenbaugh']);
   assert.equal(new Set(driverAwards.map(driver => driver.driver)).size, driverAwards.length);
-  for (const driver of driverAwards) {
-    const placements = driver.awards.map(award => award.position);
-    assert.deepEqual(placements, [...placements].sort((a, b) => a - b));
-    assert.deepEqual(driver.awards, awards.filter(award => award.driver === driver.driver)
-      .sort((a, b) => a.position - b.position));
-  }
+  assert.deepEqual(driverAwards[0].awards.map(award => [award.series, award.position]), [
+    ['KC Region Autocross', 1], ['KC Region Autocross', 3], ['KC Region Autocross', 5],
+  ]);
+  assert.deepEqual(driverAwards[1].awards.map(award => [award.series, award.position]), [
+    ['KC Region Autocross', 1], ['KC Region RallyCross', 1],
+  ]);
   assert.equal(driverAwards.reduce((count, driver) => count + driver.awards.length, 0), awards.length);
+  assert.deepEqual(getYearResults('2025').driverAwards.find(driver => driver.driver === 'Ian Jennings')!
+    .awards.map(award => [award.series, award.position]), [
+      ['KC Region RallyCross', 2], ['Kansas Region RallyCross', 1],
+    ]);
+});
+
+test('KC Region display labels cover awards, sources, events, and source-supplied event titles', () => {
+  const results = getYearResults('2019');
+  assert.ok(results.awards.some(award => award.series === 'KC Region Autocross'));
+  assert.ok(results.awards.some(award => award.series === 'KC Region RallyCross'));
+  assert.ok(results.sources.some(source => source.series === 'KC Region RallyCross'));
+  assert.ok(results.events.some(event => event.series === 'KC Region RallyCross'));
+  const rawEvent = archive.rallycross['2025'].events[0];
+  const originalTitle = rawEvent.event_name;
+  rawEvent.event_name = 'KCRSCCA Event 1';
+  try {
+    const event = getYearResults('2025').events.find(row => row.source === officialSource(rawEvent.source_url))!;
+    assert.equal(event.title, 'KC Region Event 1');
+    assert.equal(rawEvent.event_name, 'KCRSCCA Event 1');
+    assert.equal(event.source, officialSource(rawEvent.source_url));
+  } finally {
+    rawEvent.event_name = originalTitle;
+  }
 });
 
 test('additional reviewed drivers follow the homepage drivers alphabetically', () => {
@@ -203,9 +226,19 @@ test('2026 current standings are provisional, source-linked, grouped, and member
     row.driver === 'Ryan Redenbaugh' && row.series === 'Kansas Region RallyCross' && row.className === 'MF')!;
   assert.deepEqual([kansasTied.position, kansasTied.tied, kansasTied.points], [4, true, 80]);
   assert.ok(!rows.some(row =>
-    row.driver === 'Ian Jennings' && row.series === 'KCRSCCA RallyCross' && row.className === 'MR'));
+    row.driver === 'Ian Jennings' && row.series === 'KC Region RallyCross' && row.className === 'MR'));
   assert.match(current.withheldNote, /Ian Jennings.*MR fourth-place, 340-point line is withheld/);
   assert.match(current.notice, /different dates and coverage.*not synchronized or year-end certified/);
+  assert.deepEqual(current.drivers.find(driver => driver.driver === 'Ian Jennings')!.standings
+    .map(row => [row.series, row.position]), [
+      ['KC Region Autocross', 3], ['KC Region RallyCross', 5], ['KC Region Autocross', 14],
+      ['Kansas Region RallyCross', 1], ['Kansas Region RallyCross', 5],
+    ]);
+  assert.deepEqual(current.drivers.find(driver => driver.driver === 'Ryan Redenbaugh')!.standings
+    .map(row => [row.series, row.position]), [
+      ['KC Region RallyCross', 2], ['KC Region RallyCross', 7], ['KC Region Autocross', 17],
+      ['Kansas Region RallyCross', 1], ['Kansas Region Autocross', 1], ['Kansas Region RallyCross', 4],
+    ]);
 
   for (const driver of current.drivers) {
     assert.ok(existsSync(new URL(`../public/${driver.image}`, import.meta.url)));
@@ -260,7 +293,7 @@ test('only individually reviewed season standings become awards', () => {
 
 test('championship positions without T markers do not invent physical trophies', () => {
   for (const year of ['2018', '2021']) {
-    const winner = getYearResults(year).awards.find(row => row.series === 'KCRSCCA RallyCross')!;
+    const winner = getYearResults(year).awards.find(row => row.series === 'KC Region RallyCross')!;
     assert.equal(winner.position, 1);
     assert.equal(winner.champion, true);
     assert.equal(winner.trophy, false);
@@ -272,7 +305,7 @@ test('event trophies never create season awards, including provisional 2024 stan
   const { awards, events, sources } = getYearResults('2024');
   assert.equal(awards.length, 0);
   assert.ok(events.some(event => event.results.some(row => row.trophy)));
-  assert.equal(sources.find(source => source.series === 'KCRSCCA RallyCross')?.provisional, true);
+  assert.equal(sources.find(source => source.series === 'KC Region RallyCross')?.provisional, true);
 });
 
 test('all public results use the confirmed roster and exclude Hitchcock', () => {
@@ -347,13 +380,13 @@ test('reviewed KC championships retain source markers and 2022 points do not cre
     ['2019', [['Ryan Redenbaugh', 'MR', '1T']]],
     ['2020', [['Ian Jennings', 'PF', '1T'], ['Ryan Redenbaugh', 'MR', '1T']]],
   ] as const) {
-    const awards = getYearResults(year).awards.filter(award => award.series === 'KCRSCCA RallyCross');
+    const awards = getYearResults(year).awards.filter(award => award.series === 'KC Region RallyCross');
     assert.deepEqual(awards.map(({ driver, classCode, marker }) => [driver, classCode, marker]), expected);
     assert.ok(awards.every(award => award.source === `https://www.kcrscca.org/${year}-rallycross-season-points/` && award.champion && award.trophy));
   }
   const result = getYearResults('2022');
   assert.ok(result.sources.some(source => source.source === 'https://www.kcrscca.org/2022-rallycross-season-points/'));
-  assert.ok(!result.awards.some(award => award.series === 'KCRSCCA RallyCross'));
+  assert.ok(!result.awards.some(award => award.series === 'KC Region RallyCross'));
 });
 
 test('unavailable sources stay unpublished, and missing years stay empty', () => {
