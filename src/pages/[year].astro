@@ -50,9 +50,9 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
                 {driver.image
                   ? <img src={`${base}${driver.image}`} alt={`Illustration of ${driver.driver}`} width="180" height="200" />
                   : <span class="no-photo" aria-label="No approved driver image">OIO Racing</span>}
+                <h3>{driver.driver}</h3>
               </div>
               <div class="driver-body">
-                <h3>{driver.driver}</h3>
                 {regionGroups(driver.awards).map(group => (
                   <div class="region-group">
                     <h4>{group.region}</h4>
@@ -108,9 +108,9 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
                 {driver.image
                   ? <img src={`${base}${driver.image}`} alt={`Illustration of ${driver.driver}`} width="180" height="200" />
                   : <span class="no-photo" aria-label="No approved driver image">OIO Racing</span>}
+                <h3>{driver.driver}</h3>
               </div>
               <div class="driver-body">
-                <h3>{driver.driver}</h3>
                 {regionGroups(driver.standings).map(group => (
                   <div class="region-group">
                     <h4>{group.region}</h4>
@@ -201,11 +201,11 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
   .standings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.25rem, 2.5vw, 2rem); margin: 3rem 0 1.5rem; }
   .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
   .standing-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
-  .driver-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; height: clamp(13rem, 20vw, 17rem); border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
-  .driver-stage img { width: auto; height: 115%; max-width: 100%; object-fit: contain; }
-  .no-photo { display: grid; place-items: center; width: 100%; height: 100%; color: var(--apex-steel-light); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  .driver-body { padding: 1.25rem 1.4rem 1.5rem; }
-  .driver-body h3 { font-size: 1.25rem; }
+  .driver-stage { display: flex; align-items: center; gap: .6rem; min-height: 5.5rem; padding-right: 1rem; border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
+  .driver-stage img { flex: 0 0 6.5rem; align-self: flex-end; width: 6.5rem; max-width: 35%; height: 7.25rem; margin-top: -1.75rem; object-fit: contain; object-position: center bottom; }
+  .driver-stage h3 { min-width: 0; margin: .5rem 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+  .no-photo { flex: 0 0 6.5rem; max-width: 35%; padding: .5rem; color: var(--apex-steel-light); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+  .driver-body { padding: 0 1.4rem 1.5rem; }
   .region-group { margin-top: 1rem; }
   .region-group h4 { color: var(--apex-spark); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .card-entries { list-style: none; padding: 0; margin: .75rem 0 0; }
@@ -231,8 +231,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
   .year-links [aria-current] { color: white; font-weight: 700; }
   .source-notes li { margin: .75rem 0; }
   @media (max-width: 540px) {
-    .driver-stage { height: 12rem; }
-    .driver-body { padding: 1.1rem; }
+    .driver-body { padding: 0 1.1rem 1.1rem; }
     .standings-grid { grid-template-columns: minmax(0, 1fr); }
     .upcoming-list li { grid-template-columns: 1fr; }
     .upcoming-list li > :last-child { grid-column: 1; }

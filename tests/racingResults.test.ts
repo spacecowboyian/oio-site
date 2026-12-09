@@ -276,6 +276,18 @@ test('current standings appear between upcoming events and past results with gro
   assert.match(page, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
 });
 
+test('season award and current standings cards put the driver name beside the illustration', () => {
+  const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
+  for (const card of ['award-card', 'standing-card']) {
+    const markup = page.slice(page.indexOf(`<article class="${card}">`), page.indexOf('</article>', page.indexOf(`<article class="${card}">`)));
+    assert.match(markup, /<div class="driver-stage">[\s\S]*?<img [\s\S]*?<h3>\{driver\.driver\}<\/h3>\s*<\/div>\s*<div class="driver-body">/);
+    assert.doesNotMatch(markup, /<div class="driver-body">\s*<h3>/);
+  }
+  assert.match(page, /\.driver-stage \{[^}]*min-height: 5\.5rem/);
+  assert.match(page, /\.driver-stage img \{[^}]*align-self: flex-end;[^}]*margin-top: -1\.75rem/);
+  assert.match(page, /\.driver-stage h3 \{[^}]*overflow-wrap: anywhere/);
+});
+
 test('visitor-facing event results omit trophy markers and cars without source support', () => {
   const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /Event trophy|No T marker|event trophy/i);
