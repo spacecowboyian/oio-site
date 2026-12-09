@@ -288,6 +288,15 @@ test('season award and current standings cards put the driver name beside the il
   assert.match(page, /\.driver-stage h3 \{[^}]*overflow-wrap: anywhere/);
 });
 
+test('medallions and placement text share a wrapping unit before the source link', () => {
+  const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
+  for (const kind of ['award', 'standing']) {
+    assert.match(page, new RegExp(`<span class="placement">\\s*\\{${kind}\\.position <= 3[\\s\\S]*?<span>\\{[^<]*placeWords\\(${kind}\\.position\\)[^<]*</span>\\s*</span>\\s*<a class="standings-source"`));
+  }
+  assert.match(page, /\.placement \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere/);
+  assert.match(page, /\.standings-source \{[^}]*flex-shrink: 0/);
+});
+
 test('visitor-facing event results omit trophy markers and cars without source support', () => {
   const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /Event trophy|No T marker|event trophy/i);
