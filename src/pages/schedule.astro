@@ -1,34 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { resultYears } from '../lib/racingResults';
----
+import { currentYear } from '../lib/racingResults';
 
-<BaseLayout
-  title="Schedule & Results - OIO Racing"
-  description="Find regional racing schedules and OIO Racing season standings and event results by year."
->
-  <section class="py-16 md:py-20">
-    <div class="container mx-auto px-4">
-      <div class="max-w-3xl">
-        <p class="text-spark text-caption uppercase font-bold mb-4">OIO Racing / Schedule</p>
-        <h1 class="text-h3 md:text-h2 font-bold mb-6">Schedule &amp; results</h1>
-        <p class="text-h6 text-steel-light mb-8">
-          Follow the regional calendars for upcoming events, or explore OIO results by year.
-          Verified season awards are listed separately from individual event finishes.
-        </p>
-        <h2 class="text-h5 font-bold mb-4">Regional schedules</h2>
-        <ul class="space-y-3 mb-8">
-          <li><a href="https://www.kcrscca.org/our-racing/autocross/autocross-schedule-and-results/" class="text-spark underline">KCRSCCA Autocross schedule &amp; results</a></li>
-          <li><a href="https://www.kcrscca.org/our-racing/rallycross/rallycross-schedule-results/" class="text-spark underline">KCRSCCA RallyCross schedule &amp; results</a></li>
-          <li><a href="https://www.ksscca.org/rallycross-schedule-and-results/" class="text-spark underline">Kansas Region RallyCross schedule &amp; results</a></li>
-        </ul>
-        <h2 class="text-h5 font-bold mb-4">Results by year</h2>
-        <nav aria-label="Results years" class="flex flex-wrap gap-4">
-          {resultYears.map(year => (
-            <a href={`${import.meta.env.BASE_URL}${year}/`} class="border border-line px-5 py-3 text-spark font-bold hover:text-white">{year}</a>
-          ))}
-        </nav>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+return Astro.redirect(`${import.meta.env.BASE_URL}${currentYear}/`);
+---

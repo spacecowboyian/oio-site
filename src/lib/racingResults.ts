@@ -39,12 +39,16 @@ type SeriesData = Record<string, { events?: Event[] }> & {
 };
 
 const data = archive as unknown as Record<Series, SeriesData>;
-const members: Record<string, string> = review.members;
+const members: Record<string, string | undefined> = review.members;
 const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
 const reviewedEvents = review.reviewed_events as Record<Series, Record<string, (number | string)[]>>;
+export const currentYear = String(new Date().getFullYear());
 export const resultYears = [...new Set(
-  Object.keys(seriesNames).flatMap(series =>
-    Object.keys(data[series as Series]).filter(year => /^\d{4}$/.test(year))),
+  [
+    currentYear,
+    ...Object.keys(seriesNames).flatMap(series =>
+      Object.keys(data[series as Series]).filter(year => /^\d{4}$/.test(year))),
+  ],
 )].sort((a, b) => Number(b) - Number(a));
 
 export function officialSource(url: string) {
@@ -75,6 +79,14 @@ export function getYearResults(year: string) {
       };
     });
   });
+  const driverAwards = [...new Set(awards.map(award => award.driver))]
+    .sort((a, b) => a.localeCompare(b))
+    .map(driver => ({
+      driver,
+      image: members[driver],
+      awards: awards.filter(award => award.driver === driver)
+        .sort((a, b) => a.position - b.position),
+    }));
 
   let withheldEvents = 0;
   const events = (Object.keys(seriesNames) as Series[]).flatMap(series =>
@@ -118,5 +130,5 @@ export function getYearResults(year: string) {
       provisional: series === 'rallycross' && year === '2024',
     }];
   });
-  return { awards, events, sources, withheldEvents };
+  return { awards, driverAwards, events, sources, withheldEvents };
 }

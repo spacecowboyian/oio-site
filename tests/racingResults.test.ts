@@ -3,13 +3,30 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import archive from '../src/data/racing-results.json';
 import review from '../src/data/racing-verification.json';
-import { getYearResults, officialSource, resultYears } from '../src/lib/racingResults';
+import { currentYear, getYearResults, officialSource, resultYears } from '../src/lib/racingResults';
 
 test('all existing year URLs remain available, including years without season awards', () => {
-  assert.deepEqual(resultYears, ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017']);
+  assert.ok(resultYears.includes(currentYear));
+  assert.deepEqual(resultYears, [...resultYears].sort((a, b) => Number(b) - Number(a)));
+  for (const year of ['2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017']) {
+    assert.ok(resultYears.includes(year), year);
+  }
   for (const year of ['2017', '2024', '2026']) {
     assert.equal(getYearResults(year).awards.length, 0, year);
   }
+});
+
+test('season awards are grouped alphabetically by driver and sorted by placement', () => {
+  const { awards, driverAwards } = getYearResults('2021');
+  assert.deepEqual(driverAwards.map(driver => driver.driver), ['Ian Jennings', 'Ryan Redenbaugh']);
+  assert.equal(new Set(driverAwards.map(driver => driver.driver)).size, driverAwards.length);
+  for (const driver of driverAwards) {
+    const placements = driver.awards.map(award => award.position);
+    assert.deepEqual(placements, [...placements].sort((a, b) => a - b));
+    assert.deepEqual(driver.awards, awards.filter(award => award.driver === driver.driver)
+      .sort((a, b) => a.position - b.position));
+  }
+  assert.equal(driverAwards.reduce((count, driver) => count + driver.awards.length, 0), awards.length);
 });
 
 test('only individually reviewed season standings become awards', () => {
@@ -59,6 +76,7 @@ test('each season award has its cited official source and an already-public rost
   for (const year of resultYears) {
     for (const award of getYearResults(year).awards) {
       assert.match(award.source, /^https:\/\/www\.(?:kcrscca|ksscca)\.org\//);
+      assert.ok(award.image);
       assert.ok(existsSync(new URL(`../public/${award.image}`, import.meta.url)));
       assert.ok(roster.includes(award.image.replace('preview/', '../')));
     }
