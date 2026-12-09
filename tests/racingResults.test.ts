@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import archive from '../src/data/racing-results.json';
 import review from '../src/data/racing-verification.json';
-import { currentYear, getYearResults, officialSource, resultYears } from '../src/lib/racingResults';
+import { currentYear, getUpcomingEvents, getYearResults, officialSource, resultYears } from '../src/lib/racingResults';
 
 test('all existing year URLs remain available, including years without season awards', () => {
   assert.ok(resultYears.includes(currentYear));
@@ -27,6 +27,62 @@ test('season awards are grouped alphabetically by driver and sorted by placement
       .sort((a, b) => a.position - b.position));
   }
   assert.equal(driverAwards.reduce((count, driver) => count + driver.awards.length, 0), awards.length);
+});
+
+test('current-year events are newest-first while archived years are oldest-first', () => {
+  const events = getYearResults('2025', '2025').events;
+  assert.ok(events.length > 1);
+  assert.deepEqual(events.map(event => event.date), [...events.map(event => event.date)].sort().reverse());
+  const archived = getYearResults('2025', '2026').events;
+  assert.deepEqual(archived.map(event => event.date), [...archived.map(event => event.date)].sort());
+  const rawEvents = archive.rallycross['2025'].events;
+  const [first, second] = rawEvents;
+  const secondDate = second.date;
+  second.date = first.date;
+  try {
+    const sameDateTitles = rawEvents.slice(0, 2).map(event => event.event_name);
+    for (const activeYear of ['2025', '2026']) {
+      const tied = getYearResults('2025', activeYear).events
+        .filter(event => sameDateTitles.includes(event.title));
+      assert.deepEqual(tied.map(event => event.title), sameDateTitles);
+    }
+  } finally {
+    second.date = secondDate;
+  }
+});
+
+test('the verified Kansas Region event is upcoming only before its date and while in the active year', () => {
+  const before = getUpcomingEvents('2026', new Date(2026, 11, 11), '2026');
+  assert.equal(before.length, 1);
+  assert.deepEqual(before[0], {
+    year: '2026',
+    date: '2026-12-12',
+    title: 'Kansas Region RallyCross',
+    location: "McCain's Offroad Park, Carbondale, KS",
+    calendar: 'https://www.ksscca.org/rallycross-schedule-and-results/',
+    eventUrl: 'https://www.scca.com/event/kansas-region-rallycross-december-12-2026/',
+  });
+  assert.deepEqual(getUpcomingEvents('2026', new Date(2026, 11, 13), '2026'), []);
+  assert.deepEqual(getUpcomingEvents('2026', new Date(2026, 11, 11), '2027'), []);
+});
+
+test('visitor-facing event results omit trophy markers and cars without source support', () => {
+  const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /Event trophy|No T marker|event trophy/i);
+  const results = getYearResults('2025').events.flatMap(event => event.results);
+  assert.ok(results.some(result => result.car));
+  const rawEvent = archive.rallycross['2025'].events[0];
+  const rawResult = rawEvent.oio_drivers[0] as { name?: string; car?: string };
+  const originalCar = rawResult.car;
+  rawResult.car = undefined;
+  try {
+    const event = getYearResults('2025').events.find(event =>
+      event.source === officialSource(rawEvent.source_url))!;
+    const row = event.results.find(result => result.driver === rawResult.name)!;
+    assert.equal(Object.hasOwn(row, 'car'), false);
+  } finally {
+    rawResult.car = originalCar;
+  }
 });
 
 test('only individually reviewed season standings become awards', () => {
@@ -89,7 +145,7 @@ test('source-supported event corrections preserve class, position, and trophy se
   const enduro = getYearResults('2024').events.find(event =>
     event.source.endsWith('/ksrx-nov24-endurocross_fin.htm'))!;
   assert.deepEqual(enduro.results[0], {
-    driver: 'Ryan Redenbaugh', classCode: 'PF', position: 2, trophy: true, finish: '2',
+    driver: 'Ryan Redenbaugh', classCode: 'PF', position: 2, car: '2007 Honda Fit', trophy: true, finish: '2',
   });
   assert.ok(!getYearResults('2023').events.some(event => event.title === 'Event 06'));
   const dns = getYearResults('2023').events.find(event => event.title === 'Event 02')!
@@ -105,6 +161,8 @@ test('later event schema retains explicit trophies without inferring one from a 
   assert.ok(event8.results.every(row => row.trophy === false));
   assert.equal(events.find(event => event.source.endsWith('ksrx-december-2025_fin.htm'))?.results
     .find(row => row.driver === 'Richard Thompson')?.trophy, true);
+  assert.equal(events.find(event => event.source.endsWith('kcrx_event_1_fin.htm'))?.results
+    .find(row => row.driver === 'Ryan Redenbaugh')?.car, '2007 Honda Fit');
 });
 
 test('recovered Kansas final standings are independent of event trophies', () => {

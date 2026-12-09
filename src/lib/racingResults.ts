@@ -13,6 +13,7 @@ type DriverResult = {
   class: string;
   position: number | null;
   position_in_class?: number | null;
+  car?: string;
   trophy_eligible?: boolean;
   notes?: string;
 };
@@ -25,6 +26,14 @@ type Event = {
   source_url?: string;
   results?: DriverResult[];
   oio_drivers?: DriverResult[];
+};
+type UpcomingEvent = {
+  year: string;
+  date: string;
+  title: string;
+  location: string;
+  calendar: string;
+  eventUrl: string;
 };
 type Standing = {
   driver: string;
@@ -43,6 +52,14 @@ const members: Record<string, string | undefined> = review.members;
 const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
 const reviewedEvents = review.reviewed_events as Record<Series, Record<string, (number | string)[]>>;
 export const currentYear = String(new Date().getFullYear());
+const upcomingEvents: UpcomingEvent[] = [{
+  year: '2026',
+  date: '2026-12-12',
+  title: 'Kansas Region RallyCross',
+  location: "McCain's Offroad Park, Carbondale, KS",
+  calendar: 'https://www.ksscca.org/rallycross-schedule-and-results/',
+  eventUrl: 'https://www.scca.com/event/kansas-region-rallycross-december-12-2026/',
+}];
 export const resultYears = [...new Set(
   [
     currentYear,
@@ -61,7 +78,14 @@ export function officialSource(url: string) {
   return parsed.href;
 }
 
-export function getYearResults(year: string) {
+export function getUpcomingEvents(year: string, today = new Date(), activeYear = currentYear) {
+  const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  return year === activeYear
+    ? upcomingEvents.filter(event => event.year === year && event.date >= date)
+    : [];
+}
+
+export function getYearResults(year: string, activeYear = currentYear) {
   const awards = (Object.keys(seriesNames) as Series[]).flatMap(series => {
     const season = data[series].season_standings?.[year] as Season | undefined;
     return (reviewedAwards[series]?.[year] ?? []).map(([driver, classCode, marker]) => {
@@ -109,6 +133,7 @@ export function getYearResults(year: string) {
         const trophy = typeof marker === 'string' ? marker.endsWith('T') : result.trophy_eligible;
         return [{
           driver, classCode: typeof correction?.[5] === 'string' ? correction[5] : result.class.toUpperCase(), position,
+          ...(result.car?.trim() ? { car: result.car.trim() } : {}),
           trophy: trophy ?? null,
           finish: position === null ? (/DNS/i.test(result.notes ?? '') ? 'DNS' : 'Unclassified') : String(position),
         }];
@@ -120,7 +145,17 @@ export function getYearResults(year: string) {
         date: event.date, source: officialSource(url), results,
       }];
     }),
-  ).sort((a, b) => a.date.localeCompare(b.date));
+  ).map((event, index) => ({ event, index }))
+    .sort((a, b) => {
+      const aDate = Date.parse(a.event.date);
+      const bDate = Date.parse(b.event.date);
+      if (Number.isNaN(aDate) || Number.isNaN(bDate)) {
+        return Number.isNaN(aDate) === Number.isNaN(bDate) ? a.index - b.index : Number.isNaN(aDate) ? 1 : -1;
+      }
+      const byDate = aDate - bDate;
+      return (year === activeYear ? -byDate : byDate) || a.index - b.index;
+    })
+    .map(({ event }) => event);
 
   const sources = (Object.keys(seriesNames) as Series[]).flatMap(series => {
     const season = data[series].season_standings?.[year] as Season | undefined;

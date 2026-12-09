@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { currentYear, getYearResults, resultYears } from '../lib/racingResults';
+import { currentYear, getUpcomingEvents, getYearResults, resultYears } from '../lib/racingResults';
 
 export function getStaticPaths() {
-  return resultYears.map(year => ({ params: { year } }));
+  return [...new Set([...resultYears, String(Number(currentYear) + 1)])]
+    .map(year => ({ params: { year } }));
 }
 
 const year = Astro.params.year!;
 const { awards, driverAwards, events, sources, withheldEvents } = getYearResults(year);
+const upcoming = getUpcomingEvents(year);
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -17,24 +19,24 @@ const base = import.meta.env.BASE_URL;
 >
   <div class="results-page">
     <header>
-      <a href={`${base}${currentYear}/`} class="source-link">← Current year</a>
+      <a href={`${base}${currentYear}/`} class="source-link" data-current-year-link>← Current year</a>
       <p class="eyebrow">OIO Racing / {year}</p>
       <h1>{year} racing results</h1>
       <p class="intro">Season standings and event finishes, with a source for each.</p>
-      <nav aria-label="Results years" class="year-links">
-        {resultYears.map(linkYear => <a href={`${base}${linkYear}/`} aria-current={linkYear === year ? 'page' : undefined}>{linkYear}</a>)}
+      <nav aria-label="Results years" class="year-links" data-year-links data-base={base}>
+        {[...new Set([...resultYears, year])].map(linkYear => <a href={`${base}${linkYear}/`} aria-current={linkYear === year ? 'page' : undefined}>{linkYear}</a>)}
       </nav>
     </header>
 
-    {year === currentYear && awards.length === 0 && events.length === 0 && (
-      <p class="current-empty">No verified season awards or publishable event results yet. Unreviewed results remain unpublished.</p>
+    {awards.length === 0 && events.length === 0 && upcoming.length === 0 && (
+      <p class="current-empty">No verified season awards or past event results are available for this year yet. Unreviewed results remain unpublished.</p>
     )}
 
     {awards.length > 0 && (
       <section aria-labelledby="season-awards" class="results-section">
         <p class="eyebrow">The season</p>
         <h2 id="season-awards">Season championships &amp; trophies</h2>
-        <p class="muted">Each driver appears once, with all verified season awards grouped beneath their name. Event trophies are not included.</p>
+        <p class="muted">Each driver appears once, with all verified season awards grouped beneath their name. Awards are checked against season standings only.</p>
         <div class="awards">
           {driverAwards.map(driver => (
             <article class="award-card">
@@ -63,34 +65,50 @@ const base = import.meta.env.BASE_URL;
       </section>
     )}
 
-    <section aria-labelledby="event-results" class="results-section">
-      <p class="eyebrow">Event by event</p>
-      <h2 id="event-results">Event results</h2>
-      <p class="muted">Positions are within the listed class. “Event trophy” records an event-level T marker, never a season award.</p>
+    {upcoming.length > 0 && (
+      <section aria-labelledby="upcoming-events" class="results-section upcoming-events" data-upcoming-events>
+        <p class="eyebrow">Coming up</p>
+        <h2 id="upcoming-events">Upcoming events</h2>
+        <ul class="upcoming-list">
+          {upcoming.map(event => (
+            <li data-upcoming-date={event.date}>
+              <time datetime={event.date}>{event.date}</time>
+              <span><strong>{event.title}</strong> · {event.location}</span>
+              <span><a class="source-link" href={event.eventUrl}>Official event details &amp; registration →</a> · <a class="source-link" href={event.calendar}>Regional calendar</a></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section aria-labelledby="event-results" class="results-section past-event-results" data-year={year}>
+      <p class="eyebrow">Past results</p>
+      <h2 id="event-results">Past event results</h2>
       {events.length === 0 && <p>No source-verified event results are available for this year yet.</p>}
-      {events.map(event => (
-        <article class="event">
-          <p class="eyebrow">{event.series} · <time datetime={event.date}>{event.date}</time></p>
-          <h3>{event.title}</h3>
-          <div class="table-scroll" tabindex="0" role="region" aria-label={`${event.series} ${event.title} finishes`}>
-            <table>
-              <caption class="sr-only">{event.series} — {event.title}</caption>
-              <thead><tr><th scope="col">Driver</th><th scope="col">Class</th><th scope="col">Position</th><th scope="col">Event trophy</th></tr></thead>
-              <tbody>
-                {event.results.map(result => (
-                  <tr><th scope="row">{result.driver}</th><td>{result.classCode}</td><td>{result.finish}</td><td>{result.trophy === true ? 'Event trophy (T)' : result.trophy === false ? 'No T marker' : 'Not verified'}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <a class="source-link" href={event.source}>Official event results →</a>
-        </article>
-      ))}
+      <div class="event-list">
+        {events.map(event => (
+          <article class="event" data-event-date={event.date}>
+            <p class="eyebrow">{event.series} · <time datetime={event.date}>{event.date}</time></p>
+            <h3>{event.title}</h3>
+            <ul class="finish-list">
+              {event.results.map(result => (
+                <li>
+                  <strong>{result.driver}</strong>
+                  <span>{result.classCode}</span>
+                  <span>Position {result.finish}</span>
+                  {result.car && <span>{result.car}</span>}
+                </li>
+              ))}
+            </ul>
+            <a class="source-link" href={event.source}>Official event results →</a>
+          </article>
+        ))}
+      </div>
     </section>
 
     <section aria-labelledby="source-notes" class="results-section source-notes">
       <h2 id="source-notes">Sources &amp; coverage</h2>
-      <p>Checked December 8, 2026. Only verified OIO members are shown. Historical coverage is incomplete; unavailable standings are not reconstructed from event trophies.</p>
+      <p>Checked December 8, 2026. Only verified OIO members are shown. Historical coverage is incomplete; unavailable standings are not reconstructed from individual events.</p>
       {withheldEvents > 0 && <p>{withheldEvents} archived {withheldEvents === 1 ? 'event awaits' : 'events await'} source verification. Unavailable or unreviewed results remain unpublished.</p>}
       {sources.length === 0 && <p>No verified season awards are available for this year.</p>}
       <ul>
@@ -118,6 +136,9 @@ const base = import.meta.env.BASE_URL;
   .source-link, .year-links a { color: var(--apex-spark); text-decoration: underline; text-underline-offset: .25em; }
   a:hover { color: white; }
   .results-section { margin-top: 3.5rem; }
+  .upcoming-list, .finish-list { list-style: none; padding: 0; margin: 0; }
+  .upcoming-list li { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
+  .upcoming-list li > :last-child { grid-column: 2; }
   .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); margin-top: 1.5rem; }
   .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); border-top: 0; }
   .driver-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; height: clamp(13rem, 20vw, 17rem); border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
@@ -132,17 +153,84 @@ const base = import.meta.env.BASE_URL;
   .driver-awards .eyebrow { margin-top: 0; }
   .current-empty { margin-top: 2rem; padding: 1.25rem; border-left: 4px solid var(--apex-spark); background: var(--apex-surface-2); }
   .event { padding: 1.5rem 0; border-bottom: 1px solid var(--apex-steel-dark); }
-  .table-scroll { overflow-x: auto; margin: 1rem 0; }
-  table { width: 100%; text-align: left; border-collapse: collapse; }
-  th, td { padding: .8rem .75rem; border-bottom: 1px solid var(--apex-steel-dark); }
-  thead { color: var(--apex-steel-light); font-size: .85rem; }
-  tbody th { font-weight: 600; }
+  .finish-list { margin: 1rem 0; }
+  .finish-list li { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: .65rem 0; border-top: 1px solid var(--apex-steel-dark); }
+  .finish-list li strong { min-width: 10rem; }
+  .finish-list li span { color: var(--apex-steel-light); }
   .year-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
   .year-links [aria-current] { color: white; font-weight: 700; }
   .source-notes li { margin: .75rem 0; }
   @media (max-width: 540px) {
     .driver-stage { height: 12rem; }
     .driver-body { padding: 1.1rem; }
-    th, td { padding: .7rem .45rem; font-size: .85rem; }
+    .upcoming-list li { grid-template-columns: 1fr; }
+    .upcoming-list li > :last-child { grid-column: 1; }
+    .finish-list li { gap: .35rem .7rem; }
+    .finish-list li strong { min-width: 100%; }
   }
 </style>
+
+<script>
+  const yearLinks = document.querySelector<HTMLElement>('[data-year-links]');
+  const base = yearLinks?.dataset.base ?? '/';
+  const sectionYear = document.querySelector<HTMLElement>('.past-event-results')?.dataset.year;
+  const localDate = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  };
+  const sortEvents = () => {
+    const activeYear = String(new Date().getFullYear());
+    const currentYearLink = document.querySelector<HTMLAnchorElement>('[data-current-year-link]');
+    if (currentYearLink) currentYearLink.href = `${base}${activeYear}/`;
+    if (yearLinks) {
+      const linkedYears = new Set([...yearLinks.querySelectorAll('a')].map(link => link.textContent?.trim()));
+      linkedYears.add(activeYear);
+      [...linkedYears]
+        .filter((year): year is string => Boolean(year))
+        .sort((a, b) => Number(b) - Number(a))
+        .forEach(linkYear => {
+          let link = [...yearLinks.querySelectorAll<HTMLAnchorElement>('a')]
+            .find(item => item.textContent?.trim() === linkYear);
+          if (!link) {
+            link = document.createElement('a');
+            yearLinks.append(link);
+          }
+          link.href = `${base}${linkYear}/`;
+          link.textContent = linkYear;
+          if (linkYear === sectionYear) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+          yearLinks.append(link);
+        });
+    }
+    document.querySelectorAll<HTMLElement>('.past-event-results').forEach(section => {
+      const list = section.querySelector('.event-list');
+      if (!list) return;
+      [...list.children]
+        .map((event, index) => ({ event, index }))
+        .sort((a, b) => {
+          const aDate = Date.parse((a.event as HTMLElement).dataset.eventDate ?? '');
+          const bDate = Date.parse((b.event as HTMLElement).dataset.eventDate ?? '');
+          if (Number.isNaN(aDate) || Number.isNaN(bDate)) {
+            return Number.isNaN(aDate) === Number.isNaN(bDate) ? a.index - b.index : Number.isNaN(aDate) ? 1 : -1;
+          }
+          const dateOrder = aDate - bDate;
+          return (section.dataset.year === activeYear ? -dateOrder : dateOrder) || a.index - b.index;
+        })
+        .forEach(({ event }) => list.append(event));
+    });
+  };
+  const updateUpcoming = () => {
+    const section = document.querySelector<HTMLElement>('[data-upcoming-events]');
+    if (!section) return;
+    const today = localDate();
+    const rows = [...section.querySelectorAll<HTMLElement>('[data-upcoming-date]')];
+    rows.forEach(row => { row.hidden = (row.dataset.upcomingDate ?? '') < today; });
+    section.hidden = !rows.some(row => !row.hidden);
+  };
+  sortEvents();
+  updateUpcoming();
+  window.setInterval(() => {
+    sortEvents();
+    updateUpcoming();
+  }, 60_000);
+</script>
