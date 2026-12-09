@@ -317,11 +317,32 @@ test('season award and current standings cards put the driver name beside the il
 
 test('medallions and placement text share a wrapping unit before the source link', () => {
   const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
-  for (const kind of ['award', 'standing']) {
-    assert.match(page, new RegExp(`<span class="placement">\\s*\\{${kind}\\.position <= 3[\\s\\S]*?<span>\\{[^<]*placeWords\\(${kind}\\.position\\)[^<]*</span>\\s*</span>\\s*<a class="standings-source"`));
-  }
+  assert.match(page, /<span class="placement">\s*\{\(award\.position <= 3 \|\| award\.trophy\) && <span class=\{[\s\S]*?<span>\{[^<]*placeWords\(award\.position\)[^<]*<\/span>\s*<\/span>\s*<a class="standings-source"/);
+  assert.match(page, /<span class="placement">\s*\{standing\.position <= 3 && <span class=\{[\s\S]*?<span>\{[^<]*placeWords\(standing\.position\)[^<]*<\/span>\s*<\/span>\s*<a class="standings-source"/);
+  assert.match(page, /\(award\.position <= 3 \|\| award\.trophy\) && <span class=\{`medal medal-\$\{award\.position <= 3 \? award\.position : 'later'\}`\}/);
+  assert.match(page, /\.medal-later \{ background: var\(--apex-black\); color: var\(--apex-steel-light\); \}/);
+  assert.match(page, /\.medal \{[^}]*display: inline-grid; place-items: center/);
+  assert.doesNotMatch(page, /\.medal > span \{[^}]*transform/);
   assert.match(page, /\.placement \{[^}]*min-width: 0;[^}]*overflow-wrap: anywhere/);
   assert.match(page, /\.standings-source \{[^}]*flex-shrink: 0/);
+});
+
+test('only explicit season trophy markers add a fourth-place season circle', () => {
+  const milesAward = getYearResults('2025').awards.find(award =>
+    award.driver === 'Miles Smith' && award.series === 'KC Region RallyCross')!;
+  assert.deepEqual([milesAward.position, milesAward.marker, milesAward.trophy], [4, '4T', true]);
+
+  const reviewedRows = review.season_awards.rallycross['2025'];
+  const milesMarker = reviewedRows.find(row => row[0] === 'Miles Smith' && row[1] === 'mr')!;
+  const originalMarker = milesMarker[2];
+  milesMarker[2] = '4';
+  try {
+    const unmarkedFourth = getYearResults('2025').awards.find(award =>
+      award.driver === 'Miles Smith' && award.series === 'KC Region RallyCross')!;
+    assert.deepEqual([unmarkedFourth.position, unmarkedFourth.marker, unmarkedFourth.trophy], [4, '4', false]);
+  } finally {
+    milesMarker[2] = originalMarker;
+  }
 });
 
 test('visitor-facing event results omit trophy markers and cars without source support', () => {

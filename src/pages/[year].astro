@@ -63,7 +63,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
                           <div class="class-heading"><strong>{discipline(award.series)} – </strong><RacingClass code={award.classCode} fullName={award.classFullName} /></div>
                           <p class="result-place">
                             <span class="placement">
-                              {award.position <= 3 && <span class={`medal medal-${award.position}`} aria-hidden="true"><span>{award.position}</span></span>}
+                              {(award.position <= 3 || award.trophy) && <span class={`medal medal-${award.position <= 3 ? award.position : 'later'}`} aria-hidden="true"><span>{award.position}</span></span>}
                               <span>{placeWords(award.position)} · {award.champion ? 'Season class champion' : 'Season trophy'}</span>
                             </span>
                             <a class="standings-source" href={award.source} aria-label={`${award.series} official season standings`}>
@@ -220,10 +220,10 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
   .result-place { display: flex; align-items: center; gap: .5rem; }
   .placement { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: .5rem; overflow-wrap: anywhere; }
   .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; line-height: 1; }
-  .medal > span { transform: translateY(-.05em); }
   .medal-1 { background: var(--apex-spark); }
   .medal-2 { background: var(--apex-steel-light); }
   .medal-3 { background: var(--apex-rust); }
+  .medal-later { background: var(--apex-black); color: var(--apex-steel-light); }
   .standings-source { display: inline-flex; flex-shrink: 0; color: white; border: 0; }
   .standings-source svg { width: 1rem; height: 1rem; }
   .standings-source:hover { color: var(--apex-spark); border: 0; }
