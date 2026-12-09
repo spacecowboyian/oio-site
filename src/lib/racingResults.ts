@@ -228,6 +228,19 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
 }
 
 export function getYearResults(year: string, activeYear = currentYear) {
+  const ownerPreviewAwards = review.owner_preview_awards
+    .filter(row => row.year === year && Object.hasOwn(members, row.driver))
+    .map(row => {
+      const season = data[row.series as Series].season_standings?.[year];
+      if (!season || typeof season === 'string' || !season.source_url) {
+        throw new Error(`Missing interim source: ${row.series}/${year}`);
+      }
+      return {
+        ...row, series: seriesNames[row.series as Series], image: members[row.driver],
+        classCode: row.class, classFullName: getClassFullName(row.class),
+        source: officialSource(season.source_url),
+      };
+    });
   const awards = (Object.keys(seriesNames) as Series[]).flatMap(series => {
     const season = data[series].season_standings?.[year] as Season | undefined;
     return (reviewedAwards[series]?.[year] ?? []).map(([driver, classCode, marker]) => {
@@ -316,5 +329,5 @@ export function getYearResults(year: string, activeYear = currentYear) {
       provisional: series === 'rallycross' && year === '2024',
     }];
   });
-  return { awards, driverAwards, events, sources, withheldEvents };
+  return { awards, driverAwards, ownerPreviewAwards, events, sources, withheldEvents };
 }

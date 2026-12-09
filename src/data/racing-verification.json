@@ -14,8 +14,9 @@
     "Membership and images checked against the live public team roster. Raw archive oio_drivers arrays include non-members and must not be used as membership evidence.",
     "Season rows below are [driver, class, source position marker], checked against the official source_url in racing-results.json. Only these reviewed rows may become season highlights.",
     "2018 and 2021 rallycross standings show first-place class standings without T markers: publish the class championship, not a physical trophy claim.",
-    "2024 KC RallyCross: the non-final https://www.kcrscca.org/results/rallyx/2024/kcr_rallyx_championship_points.htm was generated October 11 through E7: Ian MR 2T, 450 points, five scored events; Ryan PF 2T, 270 points, three scored events; Miles MR fifth without T. The correction at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568772129 reports that https://www.kcrscca.org/category/rally-cross/ advertised December 8 as the final championship event and https://www.kcrscca.org/2024-annual-meeting-minutes/ reports eight RallyCross events. Do not apply a seven-event eligibility threshold or treat the October markers as final awards. Final post-December standings or an official award roster, applicable 2024 rules, and eligibility remain unverified; withhold specific season awards.",
-    "2024 owner recollection, separate from the October snapshot: https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568830121 reports Ian recalls he and Ryan each received a second-place 2024 season award. This is not a final award record and does not independently verify class or final points. The owner reports https://www.motorsportreg.com/events/kcrx-event-9-ray-rocks-offroad-resort-scca-kansas-city-rallyx-757984 lists both as entries for December 7, while KC promotion says December 8; the official results archive links only through E7. Do not infer a December finish from registration.",
+    "2024 KC RallyCross: the non-final https://www.kcrscca.org/results/rallyx/2024/kcr_rallyx_championship_points.htm was generated October 11 through E7: Ian MR 2T, 450 points, five scored events; Ryan PF 2T, 270 points, three scored events; Miles MR fifth without T. The correction at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568772129 reports that https://www.kcrscca.org/category/rally-cross/ advertised December 8 as the final championship event and https://www.kcrscca.org/2024-annual-meeting-minutes/ reports eight RallyCross events. Do not apply a seven-event eligibility threshold or treat the October markers as final awards. Final post-December standings or an official award roster, applicable 2024 rules, and eligibility remain unverified.",
+    "2024 owner attestation, separate from the October snapshot: https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568987293 confirms Ian's second place in MR and recalls Ryan's second-place season award. Ryan's PF class is supported by the interim table and recollection, not a final award record. The owner reports https://www.motorsportreg.com/events/kcrx-event-9-ray-rocks-offroad-resort-scca-kansas-city-rallyx-757984 lists both as entries for December 7, while KC promotion says December 8; the official results archive links only through E7. Do not infer a December finish from registration.",
+    "2023 owner source review: https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568987293 confirms no Ian KC Solo or RallyCross season trophy, corrects Solo Event 7 to August 27, and identifies the November 5 Halloweenie final. The regional host was inaccessible to the agent; further independent review remains required.",
     "2022 Kansas Solo: independent audit at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7567486921 reviewed https://www.ksscca.org/wp-content/uploads/2023/01/solo2022__points.htm, linked from https://www.ksscca.org/autocross-schedule-and-results/. Ian STH/STS, Ryan CS/STH/XP, and Keegan HS have no T markers; no OIO season award verified. 2023/2024 Kansas Solo and 2022–2024 Kansas RallyCross final season sources remain unlocated. No award inferred from events.",
     "Kansas Region final season sources were recovered from its official RallyCross schedule/results archive and added to racing-results.json. Kansas event finishes do not establish season awards.",
     "Event corrections are [series, year, event number, driver, source position marker, optional corrected class]. null excludes an unsupported record. DNS is not a classified finish.",
@@ -26,6 +27,10 @@
     "Kansas City schedule labels linked result pages FINAL, but the Pronto template says UNOFFICIAL RESULTS (INFORMATIONAL ONLY). May 3 and November 1 use the result-page date where the schedule differs.",
     "March 22 Kansas City RallyCross is restricted to three source-reviewed drivers. Ian's official first place and archive's seventh-place DNF correction remain disputed; the original correction is preserved in the archive.",
     "November 7 Ian's source car text and May 3 Ryan's source car text are withheld pending spelling verification. November 15 Ryan's No Time entry is not a completed finish."
+  ],
+  "owner_preview_awards": [
+    {"year": "2024", "series": "rallycross", "driver": "Ian Jennings", "class": "MR", "position": 2, "class_note": "MR and second place confirmed by Ian."},
+    {"year": "2024", "series": "rallycross", "driver": "Ryan Redenbaugh", "class": "PF", "position": 2, "class_note": "Second place recalled by Ian; PF supported by the interim table and recollection."}
   ],
   "season_awards": {
     "autocross": {
@@ -58,7 +63,7 @@
       "2019": [1, 2, 4, 6, 8, 10, 11],
       "2021": [1, 2, 4, 5, 6, 7, 8, 9, 10],
       "2022": [1, 2, 5, 6, 7, 8, 9, 10],
-      "2023": [2, 3, 4, 6, 7, 8],
+      "2023": [2, 3, 4, 6, 7, 8, "Halloweenie"],
       "2024": [1, 2, 4, 8, 10],
       "2026": [1, 4, 5, "Halloweenie"]
     },
@@ -93,6 +98,7 @@
   "event_corrections": [
     ["autocross", "2019", 6, "Ryan Redenbaugh", "2"],
     ["autocross", "2019", 8, "Ryan Redenbaugh", "3T"],
+    ["autocross", "2023", 2, "Ian Jennings", null],
     ["autocross", "2023", 6, "Ryan Redenbaugh", null],
     ["autocross", "2024", 4, "Ian Jennings", "2T"],
     ["rallycross", "2021", 10, "Ryan Redenbaugh", "2T"],

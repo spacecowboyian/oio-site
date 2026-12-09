@@ -58,7 +58,8 @@ archive, record the driver/class/position marker in the review ledger, confirm
 membership, and reuse an already-public approved image. A first-place season
 standing is distinct from a published `T` trophy marker. Event wins and event
 `T` markers must never establish season awards. The cited 2024 rallycross page is
-a non-final October snapshot; its season awards remain withheld. Missing standings and
+a non-final October snapshot; owner-attested awards are separately qualified for
+preview, not treated as verified final standings. Missing standings and
 event sources stay unpublished rather than being reconstructed. New archive
 events require an explicit entry in `reviewed_events` before they can appear.
 When `reviewed_event_drivers` restricts an event, only the listed members may
@@ -135,19 +136,27 @@ reports that KC advertised December 8 as the final championship event on its
 report eight events. The October table is therefore not final; do not apply a
 seven-event eligibility threshold or treat its `2T` rows as final awards.
 
-Separately, [Ian recalls](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568830121)
-that he and Ryan each received a second-place 2024 season award. This recollection
-corroborates their October positions, but is not a final award record and does not
-independently verify their classes or final points. The owner reports that the
+Separately, [Ian confirms](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568987293)
+second place in MR and recalls Ryan also received a second-place 2024 season
+award. Ryan's PF class is supported by the interim table and recollection, not
+independently verified final standings. The owner reports that the
 [organizer's MotorsportReg listing](https://www.motorsportreg.com/events/kcrx-event-9-ray-rocks-offroad-resort-scca-kansas-city-rallyx-757984)
 dates the December event December 7 and lists both as entries, while KC's
 promotion says December 8; the results archive links only through E7, not a
 December final. Registration is not evidence of a finish. Final post-December
 standings or an official award roster, the applicable 2024 rules, and eligibility
-remain to be verified before individual awards are asserted. The regional and
+remain to be verified; the two owner-attested cards are separate from verified
+awards. The regional and
 organizer hosts could not be independently accessed from this environment. The
 public-results hold remains until the complete source and membership review is
 finished.
+
+The [owner's 2023 source review](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568987293)
+confirms Ian had no KC Solo or RallyCross season trophy. His four completed Solo
+DS starts were April 30, June 18, August 27, and September 24; April 29 and
+August 20 were DNS. The November 5 Halloweenie HCS finish is an event result,
+not a season award. Event 7's date and Halloweenie were transcribed from this
+review because the official results host was inaccessible here.
 
 The [independent 2017 source review](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7559503131)
 located the championship points page through the [official KC RallyCross archive](https://www.kcrscca.org/2017-rallycross-events-results/).

@@ -294,7 +294,7 @@ test('class abbreviations resolve reviewed names for awards, current standings, 
   assert.ok(events.some(row => row.classCode === 'NOVICE' && row.classFullName === 'Novice'));
 
   const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
-  assert.equal((page.match(/<RacingClass /g) ?? []).length, 3);
+  assert.equal((page.match(/<RacingClass /g) ?? []).length, 4);
   const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
   assert.match(component, /<summary aria-label=\{`\$\{displayCode\}: \$\{fullName\}`\}>\s*<abbr title=\{fullName\}>\{displayCode\}<\/abbr>\s*<span class="class-tooltip" role="tooltip">\{fullName\}<\/span>\s*<\/summary>/);
   assert.match(component, /\.class-definition:hover \.class-tooltip/);
@@ -474,6 +474,55 @@ test('event trophies never create season awards, including provisional 2024 stan
   assert.equal(sources.find(source => source.series === 'KC Region RallyCross')?.provisional, true);
 });
 
+test('2024 owner-attested preview remains separate from verified standings', () => {
+  const { awards, ownerPreviewAwards } = getYearResults('2024');
+  assert.deepEqual(awards, []);
+  assert.deepEqual(ownerPreviewAwards.map(row => [row.driver, row.classCode, row.position]), [
+    ['Ian Jennings', 'MR', 2], ['Ryan Redenbaugh', 'PF', 2],
+  ]);
+  assert.match(ownerPreviewAwards[1].class_note, /interim table and recollection/);
+  assert.ok(ownerPreviewAwards.every(row => row.source.endsWith('/2024/kcr_rallyx_championship_points.htm')));
+  assert.equal(getYearResults('2023').ownerPreviewAwards.length, 0);
+});
+
+test('2024 visitor page qualifies owner-attested cards and links both sources', async () => {
+  const server = await dev({ root: process.cwd(), server: { host: '127.0.0.1', port: 0 }, logLevel: 'silent' });
+  try {
+    const response = await fetch(`http://127.0.0.1:${server.address.port}/2024/`);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    const start = html.indexOf('id="owner-awards"');
+    const section = html.slice(start, html.indexOf('</section>', start));
+    assert.ok(start >= 0);
+    assert.match(section, /Ian Jennings/);
+    assert.match(section, /Ryan Redenbaugh/);
+    assert.match(section, /PF supported by the interim table and recollection/);
+    assert.match(section, /October 11 interim snapshot, not final standings/);
+    assert.match(section, /issuecomment-7568987293/);
+    assert.equal((section.match(/kcr_rallyx_championship_points\.htm/g) ?? []).length, 2);
+    assert.doesNotMatch(section, /450 points|270 points|2T/);
+  } finally {
+    await server.stop();
+  }
+});
+
+test('2023 reviewed Ian finishes retain chronology without DNS starts', () => {
+  const events = getYearResults('2023').events.filter(event => event.series === 'KC Region Autocross');
+  const ian = events.flatMap(event => event.results.filter(row => row.driver === 'Ian Jennings')
+    .map(row => [event.date, row.classCode, row.position, row.car]));
+  assert.deepEqual(ian, [
+    ['2023-04-30', 'DS', 3, '2022 Toyota GR86'],
+    ['2023-06-18', 'DS', 2, '2022 Toyota GR86'],
+    ['2023-08-27', 'DS', 1, '2022 Toyota GR86'],
+    ['2023-09-24', 'DS', 1, '2022 Toyota GR86'],
+    ['2023-11-05', 'HCS', 2, '1972 Toyota Celica'],
+  ]);
+  assert.equal(events.at(-1)?.source, 'https://www.kcrscca.org/results/solo/2023/2023Halloweenie_fin.htm');
+  const rally = getYearResults('2023').events.filter(event => event.series === 'KC Region RallyCross')
+    .flatMap(event => event.results.filter(row => row.driver === 'Ian Jennings').map(row => [event.date, row.classCode, row.position]));
+  assert.deepEqual(rally, [['2023-04-02', 'MF', 2], ['2023-05-07', 'MR', 2], ['2023-11-12', 'MF', 1]]);
+});
+
 test('all public results use the confirmed roster and exclude Hitchcock', () => {
   assert.ok(!archive.metadata.drivers.some(driver => /Hitchcock/.test(driver)));
   assert.ok(!Object.keys(review.members).some(driver => /Hitchcock/.test(driver)));
@@ -510,10 +559,8 @@ test('source-supported event corrections preserve class, position, and trophy se
     car: '2007 Honda Fit', trophy: true, finish: '2',
   });
   assert.ok(!getYearResults('2023').events.some(event => event.title === 'Event 06'));
-  const dns = getYearResults('2023').events.find(event => event.title === 'Event 02')!
-    .results.find(row => row.driver === 'Ian Jennings')!;
-  assert.equal(dns.finish, 'DNS');
-  assert.equal(dns.trophy, false);
+  assert.ok(!getYearResults('2023').events.find(event => event.title === 'Event 02')!
+    .results.some(row => row.driver === 'Ian Jennings'));
 });
 
 test('later event schema retains explicit trophies without inferring one from a win', () => {

@@ -9,7 +9,7 @@ export function getStaticPaths() {
 }
 
 const year = Astro.params.year!;
-const { awards, driverAwards, events, sources, withheldEvents } = getYearResults(year);
+const { awards, driverAwards, ownerPreviewAwards, events, sources, withheldEvents } = getYearResults(year);
 const currentStandings = getCurrentSeasonStandings(year);
 const upcoming = getUpcomingEvents(year);
 const base = import.meta.env.BASE_URL;
@@ -35,8 +35,40 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
       </nav>
     </header>
 
-    {awards.length === 0 && events.length === 0 && upcoming.length === 0 && (
+    {awards.length === 0 && ownerPreviewAwards.length === 0 && events.length === 0 && upcoming.length === 0 && (
       <p class="current-empty">No verified season awards or past event results are available for this year yet. Unreviewed results remain unpublished.</p>
+    )}
+
+    {ownerPreviewAwards.length > 0 && (
+      <section aria-labelledby="owner-awards" class="results-section">
+        <p class="eyebrow">Preview · owner attestation</p>
+        <h2 id="owner-awards">Owner-confirmed season awards</h2>
+        <p class="muted">Ian confirms these second-place season awards. The official table linked below is an October 11 interim snapshot, not final standings. Final classifications and points remain unverified. <a class="source-link" href="https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568987293">Owner attestation</a></p>
+        <div class="standings-grid">
+          {ownerPreviewAwards.map(award => (
+            <article class="award-card owner-preview-card">
+              <div class="driver-stage">
+                {award.image && <img src={`${base}${award.image}`} alt={`Illustration of ${award.driver}`} width="180" height="200" />}
+                <h3>{award.driver}</h3>
+              </div>
+              <div class="driver-body">
+                <div class="region-group">
+                  <h4>KC Region</h4>
+                  <ul class="card-entries"><li>
+                    <div class="class-heading"><strong>{discipline(award.series)} – </strong><RacingClass code={award.classCode} fullName={award.classFullName} /></div>
+                    <p class="result-place"><span class="placement"><span class="medal medal-2" aria-hidden="true"><span>2</span></span><span>Second place · owner-attested</span></span>
+                      <a class="standings-source" href={award.source} aria-label={`${award.series} interim October 11 standings`}>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                      </a>
+                    </p>
+                    <p class="muted">{award.class_note}</p>
+                  </li></ul>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     )}
 
     {awards.length > 0 && (
@@ -178,7 +210,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
         {sources.map(source => (
           <li>
             <a class="source-link" href={source.source}>{source.series} standings</a>
-            {source.provisional && ' — October 11 snapshot through E7; season awards withheld until final standings are verified.'}
+            {source.provisional && ' — October 11 snapshot through E7, not final standings. Owner-attested awards are shown separately for review.'}
           </li>
         ))}
       </ul>

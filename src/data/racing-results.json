@@ -433,7 +433,7 @@
         },
         {
           "event_number": 7,
-          "date": "2023-08-20",
+          "date": "2023-08-27",
           "title": "Event 07",
           "url": "https://www.kcrscca.org/results/solo/2023/2023autoxevent%207_fin.htm",
           "results": [
@@ -509,6 +509,20 @@
           "url": "https://www.kcrscca.org/results/solo/2023/2023autoxevent9_fin.htm",
           "notes": "Douglas Hitchcock competed but Ian Jennings NOT present - Hitchcock excluded per rules",
           "results": []
+        },
+        {
+          "event_number": "Halloweenie",
+          "date": "2023-11-05",
+          "title": "Halloweenie",
+          "url": "https://www.kcrscca.org/results/solo/2023/2023Halloweenie_fin.htm",
+          "results": [
+            {
+              "driver": "Ian Jennings",
+              "class": "HCS",
+              "car": "1972 Toyota Celica",
+              "position": 2
+            }
+          ]
         },
         {
           "event_number": 10,
