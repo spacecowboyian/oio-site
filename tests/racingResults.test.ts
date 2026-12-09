@@ -8,7 +8,7 @@ import currentStandings from '../src/data/racing-current-standings.json';
 import review from '../src/data/racing-verification.json';
 import tokens from '../src/styles/apex/tokens.json';
 import { createYearChangeHandler } from '../src/lib/calendarYear';
-import { currentYear, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, officialSource, placeWords, resultYears } from '../src/lib/racingResults';
+import { currentYear, getClassFullName, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, officialSource, placeWords, resultYears } from '../src/lib/racingResults';
 
 test('results ordering preserves focused links on same-year ticks and refreshes on rollover', () => {
   let focusedLink = '';
@@ -213,14 +213,15 @@ test('2026 current standings are provisional, source-linked, grouped, and member
     ['Ian Jennings', 'Ryan Redenbaugh', 'Hudson Smith']);
   const rows = current.drivers.flatMap(driver =>
     driver.standings.map(standing => ({ driver: driver.driver, ...standing })));
-  assert.deepEqual(rows.map(row => [row.driver, row.series, row.className, row.position, row.tied, row.points]), [
+  assert.deepEqual(rows.map(row => [row.driver, row.series, row.classCode, row.position, row.tied, row.points]), [
     ['Ian Jennings', 'Kansas Region RallyCross', 'MF', 1, true, 100],
     ['Ryan Redenbaugh', 'KC Region RallyCross', 'MR', 2, false, 430],
     ['Ryan Redenbaugh', 'Kansas Region RallyCross', 'MR', 1, false, 300],
     ['Ryan Redenbaugh', 'Kansas Region Autocross', 'RX', 1, false, 100],
-    ['Hudson Smith', 'KC Region RallyCross', 'Novice', 1, false, 400],
-    ['Hudson Smith', 'Kansas Region RallyCross', 'Novice', 1, false, 200],
+    ['Hudson Smith', 'KC Region RallyCross', 'NOVICE', 1, false, 400],
+    ['Hudson Smith', 'Kansas Region RallyCross', 'N', 1, false, 200],
   ]);
+  assert.ok(rows.filter(row => row.driver === 'Hudson Smith').every(row => row.classFullName === 'Novice'));
   assert.ok(rows.every(row => Object.hasOwn(review.members, row.driver)));
   assert.ok(current.drivers.every(driver => driver.image));
   assert.deepEqual([...new Set(rows.map(row => row.source))].sort(), [
@@ -229,7 +230,7 @@ test('2026 current standings are provisional, source-linked, grouped, and member
     'https://www.ksscca.org/rallycross-season-points/',
   ].sort());
   assert.ok(!rows.some(row =>
-    row.driver === 'Ian Jennings' && row.series === 'KC Region RallyCross' && row.className === 'MR'));
+    row.driver === 'Ian Jennings' && row.series === 'KC Region RallyCross' && row.classCode === 'MR'));
   assert.match(current.withheldNote, /Ian Jennings.*MR fourth-place, 340-point line is withheld/);
   assert.match(current.notice, /not year-end certified.*eligibility remain unconfirmed/);
 
@@ -250,7 +251,7 @@ test('unreviewed classes and empty drivers are withheld before grouping', () => 
     classes.MR = 1;
     const drivers = getCurrentSeasonStandings('2026', '2026')!.drivers;
     assert.ok(!drivers.flatMap(driver => driver.standings).some(row =>
-      row.series === 'KC Region RallyCross' && row.className === 'MR'));
+      row.series === 'KC Region RallyCross' && row.classCode === 'MR'));
     assert.ok(!drivers.some(driver => driver.driver === 'Miles Smith'));
     assert.ok(!drivers.some(driver => driver.driver === 'Richard Thompson'));
   } finally {
@@ -274,6 +275,32 @@ test('current standings appear between upcoming events and past results with gro
   assert.match(section, /medal-\$\{standing\.position\}/);
   assert.match(page, /\.standings-source:focus-visible/);
   assert.match(page, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+});
+
+test('class abbreviations resolve reviewed names for awards, current standings, and event results', () => {
+  assert.equal(getClassFullName('MR'), 'Modified Rear Wheel Drive');
+  assert.equal(getClassFullName('N'), 'Novice');
+  assert.equal(getClassFullName('EST'), undefined);
+  assert.equal(getClassFullName('RX'), undefined);
+  assert.equal(getClassFullName('unreviewed'), undefined);
+
+  const award = getYearResults('2025').awards.find(row => row.classCode === 'MR')!;
+  assert.equal(award.classFullName, 'Modified Rear Wheel Drive');
+  const standings = getCurrentSeasonStandings('2026', '2026')!.drivers
+    .flatMap(driver => driver.standings);
+  assert.ok(standings.some(row => row.classCode === 'N' && row.classFullName === 'Novice'));
+  const events = getYearResults('2026').events.flatMap(event => event.results);
+  assert.ok(events.some(row => row.classCode === 'NOVICE' && row.classFullName === 'Novice'));
+
+  const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
+  assert.equal((page.match(/<RacingClass /g) ?? []).length, 3);
+  const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
+  assert.match(component, /<abbr title=\{fullName\}>\{code\}<\/abbr>/);
+  assert.match(component, /<span class="class-tooltip" role="tooltip">\{fullName\}<\/span>/);
+  assert.match(component, /\.class-definition:hover \.class-tooltip/);
+  assert.match(component, /\.class-definition:focus-within \.class-tooltip/);
+  assert.match(component, /\.class-definition\[open\] \.class-tooltip/);
+  assert.match(component, /summary:focus-visible/);
 });
 
 test('season award and current standings cards put the driver name beside the illustration', () => {
@@ -376,7 +403,8 @@ test('source-supported event corrections preserve class, position, and trophy se
   const enduro = getYearResults('2024').events.find(event =>
     event.source.endsWith('/ksrx-nov24-endurocross_fin.htm'))!;
   assert.deepEqual(enduro.results[0], {
-    driver: 'Ryan Redenbaugh', classCode: 'PF', position: 2, car: '2007 Honda Fit', trophy: true, finish: '2',
+    driver: 'Ryan Redenbaugh', classCode: 'PF', position: 2, classFullName: 'Prepared Front Wheel Drive',
+    car: '2007 Honda Fit', trophy: true, finish: '2',
   });
   assert.ok(!getYearResults('2023').events.some(event => event.title === 'Event 06'));
   const dns = getYearResults('2023').events.find(event => event.title === 'Event 02')!

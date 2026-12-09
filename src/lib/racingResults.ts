@@ -54,6 +54,24 @@ const data = { ...archive, ksautocross: {} } as unknown as Record<Series, Series
 const members: Record<string, string | undefined> = review.members;
 const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
 const reviewedEvents = review.reviewed_events as Record<Series, Record<string, (number | string)[]>>;
+const classFullNames = new Map<string, string>();
+for (const series of Object.keys(seriesNames) as Series[]) {
+  for (const season of Object.values(data[series].season_standings ?? {})) {
+    if (typeof season === 'string') continue;
+    for (const standing of season.oio_drivers ?? []) {
+      const code = standing.class.trim().toUpperCase();
+      const fullName = [standing.class_full, standing.class_name]
+        .filter((name): name is string =>
+          typeof name === 'string' && name.trim() !== '' && name.trim().toUpperCase() !== code)
+        .sort((a, b) => b.length - a.length)[0];
+      if (fullName && fullName.length > (classFullNames.get(code)?.length ?? 0)) {
+        classFullNames.set(code, fullName);
+      }
+    }
+  }
+}
+classFullNames.set('N', 'Novice');
+classFullNames.set('NOVICE', 'Novice');
 const homepageDrivers = ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson'];
 export const currentYear = String(new Date().getFullYear());
 const upcomingEvents: UpcomingEvent[] = [{
@@ -80,6 +98,10 @@ export function officialSource(url: string) {
   parsed.protocol = 'https:';
   parsed.hostname = parsed.hostname.includes('kcrscca') ? 'www.kcrscca.org' : 'www.ksscca.org';
   return parsed.href;
+}
+
+export function getClassFullName(classCode: string): string | undefined {
+  return classFullNames.get(classCode.trim().toUpperCase());
 }
 
 function displayLabel(label: string) {
@@ -128,7 +150,8 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
     image: string | undefined;
     standings: {
       series: string;
-      className: string;
+      classCode: string;
+      classFullName?: string;
       position: number;
       tied: boolean;
       points: number;
@@ -149,7 +172,8 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
       }
       driver.standings.push({
         series: displayLabel(series.name),
-        className: series.name === 'Kansas Region RallyCross' && standing.class === 'N' ? 'Novice' : standing.class,
+        classCode: standing.class.toUpperCase(),
+        classFullName: getClassFullName(standing.class),
         position: standing.position,
         tied: 'tied' in standing && standing.tied === true,
         points: standing.points,
@@ -187,7 +211,7 @@ export function getYearResults(year: string, activeYear = currentYear) {
       }
       return {
         driver, series: seriesNames[series], classCode: classCode.toUpperCase(),
-        className: standing.class_name ?? standing.class_full ?? classCode.toUpperCase(),
+        classFullName: getClassFullName(classCode),
         position, marker, trophy: marker.endsWith('T'), champion: position === 1,
         image: members[driver], source: officialSource(season.source_url),
       };
@@ -228,8 +252,10 @@ export function getYearResults(year: string, activeYear = currentYear) {
         const position = typeof marker === 'string'
           ? Number.parseInt(marker, 10) : result.position_in_class ?? result.position;
         const trophy = typeof marker === 'string' ? marker.endsWith('T') : result.trophy_eligible;
+        const classCode = typeof correction?.[5] === 'string' ? correction[5] : result.class.toUpperCase();
         return [{
-          driver, classCode: typeof correction?.[5] === 'string' ? correction[5] : result.class.toUpperCase(), position,
+          driver, classCode, position,
+          classFullName: getClassFullName(classCode),
           ...(result.car?.trim() ? { car: result.car.trim() } : {}),
           trophy: trophy ?? null,
           finish: position === null ? (/DNS/i.test(result.notes ?? '') ? 'DNS' : 'Unclassified') : String(position),

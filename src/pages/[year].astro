@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RacingClass from '../components/RacingClass.astro';
 import { currentYear, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, placeWords, resultYears } from '../lib/racingResults';
 
 export function getStaticPaths() {
@@ -59,7 +60,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
                     <ul class="card-entries">
                       {group.rows.map(award => (
                         <li>
-                          <p><strong>{discipline(award.series)} – {award.className} ({award.classCode})</strong></p>
+                          <div class="class-heading"><strong>{discipline(award.series)} – </strong><RacingClass code={award.classCode} fullName={award.classFullName} /></div>
                           <p class="result-place">
                             <span class="placement">
                               {award.position <= 3 && <span class={`medal medal-${award.position}`} aria-hidden="true"><span>{award.position}</span></span>}
@@ -119,7 +120,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
                     <ul class="card-entries">
                       {group.rows.map(standing => (
                         <li>
-                          <p><strong>{discipline(standing.series)} – {standing.className}</strong></p>
+                          <div class="class-heading"><strong>{discipline(standing.series)} – </strong><RacingClass code={standing.classCode} fullName={standing.classFullName} /></div>
                           <p class="result-place">
                             <span class="placement">
                               {standing.position <= 3 && <span class={`medal medal-${standing.position}`} aria-hidden="true"><span>{standing.position}</span></span>}
@@ -155,7 +156,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
               {event.results.map(result => (
                 <li>
                   <strong>{result.driver}</strong>
-                  <span>{result.classCode}</span>
+                  <RacingClass code={result.classCode} fullName={result.classFullName} />
                   <span>{result.position === null ? result.finish : placeWords(result.position)}</span>
                   {result.car && <span>{result.car}</span>}
                 </li>
@@ -215,6 +216,7 @@ const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, ''
   .card-entries { list-style: none; padding: 0; margin: .75rem 0 0; }
   .card-entries li + li { margin-top: 1.25rem; }
   .card-entries p { margin-bottom: .5rem; }
+  .class-heading { margin-bottom: .5rem; }
   .result-place { display: flex; align-items: center; gap: .5rem; }
   .placement { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: .5rem; overflow-wrap: anywhere; }
   .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; line-height: 1; }
