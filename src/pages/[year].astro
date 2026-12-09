@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { currentYear, getUpcomingEvents, getYearResults, resultYears } from '../lib/racingResults';
+import { currentYear, getUpcomingEvents, getYearResults, placeWords, resultYears } from '../lib/racingResults';
 
 export function getStaticPaths() {
   return [...new Set([...resultYears, String(Number(currentYear) + 1)])]
@@ -52,7 +52,11 @@ const base = import.meta.env.BASE_URL;
                     <li>
                       <p class="eyebrow">{award.champion ? 'Season class champion' : 'Season trophy'}</p>
                       <p>{award.series}</p>
-                      <p><strong>{award.className} ({award.classCode})</strong> · Position {award.position}</p>
+                      <p><strong>{award.className} ({award.classCode})</strong></p>
+                      <p class="award-place">
+                        {award.position <= 3 && <span class={`medal medal-${award.position}`} aria-hidden="true">{award.position}</span>}
+                        <span>{placeWords(award.position)}</span>
+                      </p>
                       {!award.trophy && <p class="muted">No season trophy marker published</p>}
                       <a class="source-link" href={award.source}>Official season standings →</a>
                     </li>
@@ -95,7 +99,7 @@ const base = import.meta.env.BASE_URL;
                 <li>
                   <strong>{result.driver}</strong>
                   <span>{result.classCode}</span>
-                  <span>Position {result.finish}</span>
+                  <span>{result.position === null ? result.finish : placeWords(result.position)}</span>
                   {result.car && <span>{result.car}</span>}
                 </li>
               ))}
@@ -140,7 +144,7 @@ const base = import.meta.env.BASE_URL;
   .upcoming-list li { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
   .upcoming-list li > :last-child { grid-column: 2; }
   .awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); margin-top: 1.5rem; }
-  .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); border-top: 0; }
+  .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
   .driver-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; height: clamp(13rem, 20vw, 17rem); border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
   .driver-stage img { width: auto; height: 90%; object-fit: contain; }
   .no-photo { display: grid; place-items: center; width: 100%; height: 100%; color: var(--apex-steel-light); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -151,6 +155,11 @@ const base = import.meta.env.BASE_URL;
   .driver-awards li:first-child { border-top: 0; padding-top: 0; }
   .driver-awards p { margin-bottom: .45rem; }
   .driver-awards .eyebrow { margin-top: 0; }
+  .award-place { display: flex; align-items: center; gap: .5rem; }
+  .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; }
+  .medal-1 { background: var(--apex-spark); }
+  .medal-2 { background: var(--apex-steel-light); }
+  .medal-3 { background: var(--apex-rust); }
   .current-empty { margin-top: 2rem; padding: 1.25rem; border-left: 4px solid var(--apex-spark); background: var(--apex-surface-2); }
   .event { padding: 1.5rem 0; border-bottom: 1px solid var(--apex-steel-dark); }
   .finish-list { margin: 1rem 0; }

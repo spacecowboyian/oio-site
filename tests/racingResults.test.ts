@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import archive from '../src/data/racing-results.json';
 import review from '../src/data/racing-verification.json';
-import { currentYear, getUpcomingEvents, getYearResults, officialSource, resultYears } from '../src/lib/racingResults';
+import tokens from '../src/styles/apex/tokens.json';
+import { currentYear, getUpcomingEvents, getYearResults, officialSource, placeWords, resultYears } from '../src/lib/racingResults';
 
 test('all existing year URLs remain available, including years without season awards', () => {
   assert.ok(resultYears.includes(currentYear));
@@ -16,7 +17,11 @@ test('all existing year URLs remain available, including years without season aw
   }
 });
 
-test('season awards are grouped alphabetically by driver and sorted by placement', () => {
+test('season awards follow homepage order, then alphabetical order, with placements grouped', () => {
+  assert.deepEqual(getYearResults('2025').driverAwards.map(driver => driver.driver),
+    ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson', 'Miles Smith']);
+  assert.deepEqual(getYearResults('2019').driverAwards.map(driver => driver.driver),
+    ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson', 'Keegan Wilhelm']);
   const { awards, driverAwards } = getYearResults('2021');
   assert.deepEqual(driverAwards.map(driver => driver.driver), ['Ian Jennings', 'Ryan Redenbaugh']);
   assert.equal(new Set(driverAwards.map(driver => driver.driver)).size, driverAwards.length);
@@ -27,6 +32,46 @@ test('season awards are grouped alphabetically by driver and sorted by placement
       .sort((a, b) => a.position - b.position));
   }
   assert.equal(driverAwards.reduce((count, driver) => count + driver.awards.length, 0), awards.length);
+});
+
+test('additional reviewed drivers follow the homepage drivers alphabetically', () => {
+  const standings = archive.ksrallycross.season_standings['2025'].oio_drivers;
+  const reviewed = review.season_awards.ksrallycross['2025'];
+  standings.push({ ...standings[0], driver: 'Keegan Wilhelm' }, { ...standings[0], driver: 'Hudson Smith' });
+  reviewed.push(['Keegan Wilhelm', 'sr', '1T'], ['Hudson Smith', 'sr', '1T']);
+  try {
+    assert.deepEqual(getYearResults('2025').driverAwards.map(driver => driver.driver),
+      ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson', 'Hudson Smith', 'Keegan Wilhelm', 'Miles Smith']);
+  } finally {
+    standings.splice(-2);
+    reviewed.splice(-2);
+  }
+});
+
+test('place wording handles podium, later and unclassified results', () => {
+  for (const [position, expected] of [
+    [1, 'First place'], [2, 'Second place'], [3, 'Third place'], [4, 'Fourth place'],
+    [11, 'Eleventh place'], [12, 'Twelfth place'], [20, 'Twentieth place'],
+    [21, 'Twenty-first place'], [41, 'Forty-first place'], [100, 'One hundredth place'],
+    [101, 'One hundred first place'], [1000, 'One thousandth place'],
+  ] as const) {
+    assert.equal(placeWords(position), expected);
+  }
+  assert.equal(placeWords(0), 'Unclassified');
+});
+
+test('podium marker numeral colors meet normal-text contrast against Apex black', () => {
+  const luminance = (hex: string) => {
+    const channels = hex.match(/[0-9a-f]{2}/gi)!.map(channel => {
+      const value = parseInt(channel, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  };
+  const black = luminance(tokens.color.base.black);
+  for (const color of [tokens.color.core.spark.ramp['500'], tokens.color.base.muted, tokens.color.support.rust.ramp['500']]) {
+    assert.ok((luminance(color) + 0.05) / (black + 0.05) >= 4.5, color);
+  }
 });
 
 test('current-year events are newest-first while archived years are oldest-first', () => {

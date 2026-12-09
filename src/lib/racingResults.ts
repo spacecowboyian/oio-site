@@ -51,6 +51,7 @@ const data = archive as unknown as Record<Series, SeriesData>;
 const members: Record<string, string | undefined> = review.members;
 const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
 const reviewedEvents = review.reviewed_events as Record<Series, Record<string, (number | string)[]>>;
+const homepageDrivers = ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson'];
 export const currentYear = String(new Date().getFullYear());
 const upcomingEvents: UpcomingEvent[] = [{
   year: '2026',
@@ -76,6 +77,27 @@ export function officialSource(url: string) {
   parsed.protocol = 'https:';
   parsed.hostname = parsed.hostname.includes('kcrscca') ? 'www.kcrscca.org' : 'www.ksscca.org';
   return parsed.href;
+}
+
+export function placeWords(position: number): string {
+  const cardinal = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const ordinal = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const scales: [number, string][] = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million'], [1000, 'thousand'], [100, 'hundred']];
+  const words = (value: number, asOrdinal: boolean): string => {
+    if (value < 20) return (asOrdinal ? ordinal : cardinal)[value];
+    if (value < 100) {
+      const remainder = value % 10;
+      return remainder ? `${tens[Math.floor(value / 10)]}-${words(remainder, asOrdinal)}`
+        : asOrdinal ? `${tens[value / 10].slice(0, -1)}ieth` : tens[value / 10];
+    }
+    const [scale, label] = scales.find(([size]) => value >= size)!;
+    const remainder = value % scale;
+    return `${words(Math.floor(value / scale), false)} ${label}${remainder ? ` ${words(remainder, asOrdinal)}` : asOrdinal ? 'th' : ''}`;
+  };
+  if (!Number.isSafeInteger(position) || position < 1) return 'Unclassified';
+  const place = words(position, true);
+  return `${place[0].toUpperCase()}${place.slice(1)} place`;
 }
 
 export function getUpcomingEvents(year: string, today = new Date(), activeYear = currentYear) {
@@ -104,7 +126,12 @@ export function getYearResults(year: string, activeYear = currentYear) {
     });
   });
   const driverAwards = [...new Set(awards.map(award => award.driver))]
-    .sort((a, b) => a.localeCompare(b))
+    .sort((a, b) => {
+      const aIndex = homepageDrivers.indexOf(a);
+      const bIndex = homepageDrivers.indexOf(b);
+      if (aIndex !== -1 || bIndex !== -1) return (aIndex === -1 ? homepageDrivers.length : aIndex) - (bIndex === -1 ? homepageDrivers.length : bIndex);
+      return a.localeCompare(b);
+    })
     .map(driver => ({
       driver,
       image: members[driver],
