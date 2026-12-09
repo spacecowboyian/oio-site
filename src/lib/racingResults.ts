@@ -70,6 +70,23 @@ for (const series of Object.keys(seriesNames) as Series[]) {
     }
   }
 }
+for (const [code, fullName] of Object.entries({
+  CAMT: 'Classic American Muscle Traditional',
+  'EP (NOVICE)': 'E Prepared (Novice)',
+  EST: 'E Street Touring',
+  FP: 'F Prepared',
+  O4: 'Open All Wheel Drive',
+  RX: 'Rallycross',
+  SA: 'Stock All Wheel Drive',
+  STF: 'Street Touring FWD',
+  'NOVICE/HS': 'Novice / H Street',
+  'NOVICE/STS': 'Novice / Street Touring S',
+  XA: 'Xtreme Street A',
+  XB: 'Xtreme Street B',
+  XP: 'X Prepared',
+})) {
+  classFullNames.set(code, fullName);
+}
 classFullNames.set('N', 'Novice');
 classFullNames.set('NOVICE', 'Novice');
 const homepageDrivers = ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson'];

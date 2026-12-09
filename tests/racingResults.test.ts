@@ -280,8 +280,8 @@ test('current standings appear between upcoming events and past results with gro
 test('class abbreviations resolve reviewed names for awards, current standings, and event results', () => {
   assert.equal(getClassFullName('MR'), 'Modified Rear Wheel Drive');
   assert.equal(getClassFullName('N'), 'Novice');
-  assert.equal(getClassFullName('EST'), undefined);
-  assert.equal(getClassFullName('RX'), undefined);
+  assert.equal(getClassFullName('EST'), 'E Street Touring');
+  assert.equal(getClassFullName('RX'), 'Rallycross');
   assert.equal(getClassFullName('unreviewed'), undefined);
 
   const award = getYearResults('2025').awards.find(row => row.classCode === 'MR')!;
@@ -301,6 +301,33 @@ test('class abbreviations resolve reviewed names for awards, current standings, 
   assert.match(component, /\.class-definition:focus-within \.class-tooltip/);
   assert.match(component, /\.class-definition\[open\] \.class-tooltip/);
   assert.match(component, /summary:focus-visible/);
+});
+
+test('every rendered result class has a sourced full-name definition', () => {
+  const codes = new Set<string>();
+  for (const year of resultYears) {
+    const results = getYearResults(year);
+    for (const row of [...results.awards, ...results.events.flatMap(event => event.results)]) {
+      codes.add(row.classCode);
+    }
+  }
+  const standings = getCurrentSeasonStandings('2026', '2026');
+  for (const row of standings?.drivers.flatMap(driver => driver.standings) ?? []) {
+    codes.add(row.classCode);
+  }
+
+  for (const code of codes) {
+    assert.ok(getClassFullName(code)?.trim(), `Missing verified class definition for ${code}`);
+  }
+  assert.equal(getClassFullName('CAMT'), 'Classic American Muscle Traditional');
+  assert.equal(getClassFullName('EST'), 'E Street Touring');
+  assert.equal(getClassFullName('RX'), 'Rallycross');
+  assert.equal(getClassFullName('O4'), 'Open All Wheel Drive');
+  assert.equal(getClassFullName('EP (NOVICE)'), 'E Prepared (Novice)');
+
+  const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
+  assert.match(component, /<span>\{code\}<\/span>/);
+  assert.doesNotMatch(component, /\.class-code\s*\{/);
 });
 
 test('season award and current standings cards put the driver name beside the illustration', () => {
