@@ -133,13 +133,21 @@ reports that KC advertised December 8 as the final championship event on its
 [RallyCross news page](https://www.kcrscca.org/category/rally-cross/), and its
 [2024 annual meeting minutes](https://www.kcrscca.org/2024-annual-meeting-minutes/)
 report eight events. The October table is therefore not final; do not apply a
-seven-event eligibility threshold or treat its `2T` rows as final awards. Ian
-confirms OIO received awards in 2024, but the classes and places are not recalled.
-Final post-December standings or an official award roster, the applicable 2024
-rules, and eligibility remain to be verified before individual awards are
-asserted. The regional hosts could not be independently accessed from this
-environment. The public-results hold remains until the complete source and
-membership review is finished.
+seven-event eligibility threshold or treat its `2T` rows as final awards.
+
+Separately, [Ian recalls](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568830121)
+that he and Ryan each received a second-place 2024 season award. This recollection
+corroborates their October positions, but is not a final award record and does not
+independently verify their classes or final points. The owner reports that the
+[organizer's MotorsportReg listing](https://www.motorsportreg.com/events/kcrx-event-9-ray-rocks-offroad-resort-scca-kansas-city-rallyx-757984)
+dates the December event December 7 and lists both as entries, while KC's
+promotion says December 8; the results archive links only through E7, not a
+December final. Registration is not evidence of a finish. Final post-December
+standings or an official award roster, the applicable 2024 rules, and eligibility
+remain to be verified before individual awards are asserted. The regional and
+organizer hosts could not be independently accessed from this environment. The
+public-results hold remains until the complete source and membership review is
+finished.
 
 The [independent 2017 source review](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7559503131)
 located the championship points page through the [official KC RallyCross archive](https://www.kcrscca.org/2017-rallycross-events-results/).
