@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { transpileModule, ModuleKind } from 'typescript';
 import archive from '../src/data/racing-results.json';
+import currentStandings from '../src/data/racing-current-standings.json';
 import review from '../src/data/racing-verification.json';
 import tokens from '../src/styles/apex/tokens.json';
 import { createYearChangeHandler } from '../src/lib/calendarYear';
@@ -209,36 +210,28 @@ test('2026 current standings are provisional, source-linked, grouped, and member
   const current = getCurrentSeasonStandings('2026', '2026')!;
   assert.equal(current.asOf, '2026-12-09');
   assert.deepEqual(current.drivers.map(driver => driver.driver),
-    ['Ian Jennings', 'Ryan Redenbaugh', 'Hudson Smith', 'Miles Smith']);
+    ['Ian Jennings', 'Ryan Redenbaugh', 'Hudson Smith']);
   const rows = current.drivers.flatMap(driver =>
     driver.standings.map(standing => ({ driver: driver.driver, ...standing })));
-  assert.equal(rows.length, 17);
+  assert.deepEqual(rows.map(row => [row.driver, row.series, row.className, row.position, row.tied, row.points]), [
+    ['Ian Jennings', 'Kansas Region RallyCross', 'MF', 1, true, 100],
+    ['Ryan Redenbaugh', 'KC Region RallyCross', 'MR', 2, false, 430],
+    ['Ryan Redenbaugh', 'Kansas Region RallyCross', 'MR', 1, false, 300],
+    ['Ryan Redenbaugh', 'Kansas Region Autocross', 'RX', 1, false, 100],
+    ['Hudson Smith', 'KC Region RallyCross', 'Novice', 1, false, 400],
+    ['Hudson Smith', 'Kansas Region RallyCross', 'Novice', 1, false, 200],
+  ]);
   assert.ok(rows.every(row => Object.hasOwn(review.members, row.driver)));
   assert.ok(current.drivers.every(driver => driver.image));
   assert.deepEqual([...new Set(rows.map(row => row.source))].sort(), [
     'https://www.kcrscca.org/results/rallyx/2026/RXFINAL26.html',
-    'https://www.kcrscca.org/results/solo/2026/Season%20Points%20Thru%208.html',
     'https://www.ksscca.org/autocross-season-points/',
     'https://www.ksscca.org/rallycross-season-points/',
   ].sort());
-
-  const kansasTied = rows.find(row =>
-    row.driver === 'Ryan Redenbaugh' && row.series === 'Kansas Region RallyCross' && row.className === 'MF')!;
-  assert.deepEqual([kansasTied.position, kansasTied.tied, kansasTied.points], [4, true, 80]);
   assert.ok(!rows.some(row =>
     row.driver === 'Ian Jennings' && row.series === 'KC Region RallyCross' && row.className === 'MR'));
   assert.match(current.withheldNote, /Ian Jennings.*MR fourth-place, 340-point line is withheld/);
-  assert.match(current.notice, /different dates and coverage.*not synchronized or year-end certified/);
-  assert.deepEqual(current.drivers.find(driver => driver.driver === 'Ian Jennings')!.standings
-    .map(row => [row.series, row.position]), [
-      ['KC Region Autocross', 3], ['KC Region RallyCross', 5], ['KC Region Autocross', 14],
-      ['Kansas Region RallyCross', 1], ['Kansas Region RallyCross', 5],
-    ]);
-  assert.deepEqual(current.drivers.find(driver => driver.driver === 'Ryan Redenbaugh')!.standings
-    .map(row => [row.series, row.position]), [
-      ['KC Region RallyCross', 2], ['KC Region RallyCross', 7], ['KC Region Autocross', 17],
-      ['Kansas Region RallyCross', 1], ['Kansas Region Autocross', 1], ['Kansas Region RallyCross', 4],
-    ]);
+  assert.match(current.notice, /not year-end certified.*eligibility remain unconfirmed/);
 
   for (const driver of current.drivers) {
     assert.ok(existsSync(new URL(`../public/${driver.image}`, import.meta.url)));
@@ -248,7 +241,25 @@ test('2026 current standings are provisional, source-linked, grouped, and member
   assert.deepEqual(getYearResults('2026', '2026').awards, []);
 });
 
-test('current standings appear only between upcoming events and past results without award styling', () => {
+test('unreviewed classes and empty drivers are withheld before grouping', () => {
+  const classes = currentStandings.series[0].range_review.classes;
+  const original = classes.MR;
+  const rows = currentStandings.series[0].standings;
+  rows.push({ driver: 'Richard Thompson', class: 'Unreviewed', position: 1, points: 100 });
+  try {
+    classes.MR = 1;
+    const drivers = getCurrentSeasonStandings('2026', '2026')!.drivers;
+    assert.ok(!drivers.flatMap(driver => driver.standings).some(row =>
+      row.series === 'KC Region RallyCross' && row.className === 'MR'));
+    assert.ok(!drivers.some(driver => driver.driver === 'Miles Smith'));
+    assert.ok(!drivers.some(driver => driver.driver === 'Richard Thompson'));
+  } finally {
+    classes.MR = original;
+    rows.pop();
+  }
+});
+
+test('current standings appear between upcoming events and past results with grouped accessible links', () => {
   const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
   const upcoming = page.indexOf('<section aria-labelledby="upcoming-events"');
   const standings = page.indexOf('data-current-season-standings');
@@ -257,7 +268,11 @@ test('current standings appear only between upcoming events and past results wit
   const section = page.slice(standings, past);
   assert.match(section, /Current Season Standings/);
   assert.match(section, /Region-reported provisional standings/);
-  assert.doesNotMatch(section, /champion|troph|award|final results/i);
+  assert.doesNotMatch(section, /champion|troph|final results|standing\.snapshot/i);
+  assert.match(section, /regionGroups\(driver\.standings\)/);
+  assert.match(section, /aria-label=\{`\$\{standing\.series\} official standings`\}/);
+  assert.match(section, /medal-\$\{standing\.position\}/);
+  assert.match(page, /\.standings-source:focus-visible/);
   assert.match(page, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
 });
 

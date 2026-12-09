@@ -139,7 +139,9 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
 
   for (const series of currentStandings.series) {
     for (const standing of series.standings) {
-      if (!Object.hasOwn(members, standing.driver)) continue;
+      const reviewedPlaces = series.range_review.classes as Record<string, number | undefined>;
+      const limit = reviewedPlaces[standing.class];
+      if (!Object.hasOwn(members, standing.driver) || limit === undefined || standing.position < 1 || standing.position > limit) continue;
       let driver = drivers.get(standing.driver);
       if (!driver) {
         driver = { driver: standing.driver, image: members[standing.driver], standings: [] };
@@ -147,9 +149,9 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
       }
       driver.standings.push({
         series: displayLabel(series.name),
-        className: standing.class,
+        className: series.name === 'Kansas Region RallyCross' && standing.class === 'N' ? 'Novice' : standing.class,
         position: standing.position,
-        tied: standing.tied ?? false,
+        tied: 'tied' in standing && standing.tied === true,
         points: standing.points,
         snapshot: series.snapshot,
         source: officialSource(series.source_url),

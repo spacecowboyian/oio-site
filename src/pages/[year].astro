@@ -12,6 +12,11 @@ const { awards, driverAwards, events, sources, withheldEvents } = getYearResults
 const currentStandings = getCurrentSeasonStandings(year);
 const upcoming = getUpcomingEvents(year);
 const base = import.meta.env.BASE_URL;
+const regionGroups = <T extends { series: string }>(rows: T[]) =>
+  ['KC Region', 'Kansas Region'].map(region => ({
+    region, rows: rows.filter(row => row.series.startsWith(`${region} `)),
+  })).filter(group => group.rows.length > 0);
+const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, '').replace('RallyCross', 'Rallycross');
 ---
 
 <BaseLayout
@@ -48,21 +53,26 @@ const base = import.meta.env.BASE_URL;
               </div>
               <div class="driver-body">
                 <h3>{driver.driver}</h3>
-                <ul class="driver-awards">
-                  {driver.awards.map(award => (
-                    <li>
-                      <p class="eyebrow">{award.champion ? 'Season class champion' : 'Season trophy'}</p>
-                      <p>{award.series}</p>
-                      <p><strong>{award.className} ({award.classCode})</strong></p>
-                      <p class="award-place">
-                        {award.position <= 3 && <span class={`medal medal-${award.position}`} aria-hidden="true">{award.position}</span>}
-                        <span>{placeWords(award.position)}</span>
-                      </p>
-                      {!award.trophy && <p class="muted">No season trophy marker published</p>}
-                      <a class="source-link" href={award.source}>Official season standings →</a>
-                    </li>
+                {regionGroups(driver.awards).map(group => (
+                  <div class="region-group">
+                    <h4>{group.region}</h4>
+                    <ul class="card-entries">
+                      {group.rows.map(award => (
+                        <li>
+                          <p><strong>{discipline(award.series)} – {award.className} ({award.classCode})</strong></p>
+                          <p class="result-place">
+                            {award.position <= 3 && <span class={`medal medal-${award.position}`} aria-hidden="true"><span>{award.position}</span></span>}
+                            <span>{placeWords(award.position)} · {award.champion ? 'Season class champion' : 'Season trophy'}</span>
+                            <a class="standings-source" href={award.source} aria-label={`${award.series} official season standings`}>
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                            </a>
+                          </p>
+                          {!award.trophy && <p class="muted">No season trophy marker published</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                   ))}
-                </ul>
               </div>
             </article>
           ))}
@@ -101,16 +111,25 @@ const base = import.meta.env.BASE_URL;
               </div>
               <div class="driver-body">
                 <h3>{driver.driver}</h3>
-                <ul class="standing-entries">
-                  {driver.standings.map(standing => (
-                    <li>
-                      <p class="eyebrow">{standing.series}</p>
-                      <p class="muted">{standing.snapshot}</p>
-                      <p><strong>{standing.className}</strong> · {standing.tied ? 'Tied ' : ''}{placeWords(standing.position).toLowerCase()} · {standing.points} points</p>
-                      <a class="source-link" href={standing.source}>Official points table →</a>
-                    </li>
+                {regionGroups(driver.standings).map(group => (
+                  <div class="region-group">
+                    <h4>{group.region}</h4>
+                    <ul class="card-entries">
+                      {group.rows.map(standing => (
+                        <li>
+                          <p><strong>{discipline(standing.series)} – {standing.className}</strong></p>
+                          <p class="result-place">
+                            {standing.position <= 3 && <span class={`medal medal-${standing.position}`} aria-hidden="true"><span>{standing.position}</span></span>}
+                            <span>{standing.tied ? 'Tied ' : ''}{placeWords(standing.position).toLowerCase()} · {standing.points} points</span>
+                            <a class="standings-source" href={standing.source} aria-label={`${standing.series} official standings`}>
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                            </a>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                   ))}
-                </ul>
               </div>
             </article>
           ))}
@@ -178,30 +197,30 @@ const base = import.meta.env.BASE_URL;
   .upcoming-list, .finish-list { list-style: none; padding: 0; margin: 0; }
   .upcoming-list li { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
   .upcoming-list li > :last-child { grid-column: 2; }
-  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); margin-top: 1.5rem; }
-  .standings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); margin: 1.5rem 0; }
+  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 3rem clamp(1.25rem, 2.5vw, 2rem); margin-top: 3rem; }
+  .standings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.25rem, 2.5vw, 2rem); margin: 3rem 0 1.5rem; }
   .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
   .standing-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
   .driver-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; height: clamp(13rem, 20vw, 17rem); border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
-  .driver-stage img { width: auto; height: 90%; object-fit: contain; }
+  .driver-stage img { width: auto; height: 115%; max-width: 100%; object-fit: contain; }
   .no-photo { display: grid; place-items: center; width: 100%; height: 100%; color: var(--apex-steel-light); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .driver-body { padding: 1.25rem 1.4rem 1.5rem; }
   .driver-body h3 { font-size: 1.25rem; }
-  .driver-awards { list-style: none; padding: 0; margin: .75rem 0 0; }
-  .driver-awards li { padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
-  .driver-awards li:first-child { border-top: 0; padding-top: 0; }
-  .driver-awards p { margin-bottom: .45rem; }
-  .driver-awards .eyebrow { margin-top: 0; }
-  .standing-entries { list-style: none; padding: 0; margin: .75rem 0 0; }
-  .standing-entries li { padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
-  .standing-entries li:first-child { border-top: 0; padding-top: 0; }
-  .standing-entries p { margin-bottom: .45rem; }
-  .standing-entries .eyebrow { margin-top: 0; }
-  .award-place { display: flex; align-items: center; gap: .5rem; }
-  .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; }
+  .region-group { margin-top: 1rem; }
+  .region-group h4 { color: var(--apex-spark); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .card-entries { list-style: none; padding: 0; margin: .75rem 0 0; }
+  .card-entries li + li { margin-top: 1.25rem; }
+  .card-entries p { margin-bottom: .5rem; }
+  .result-place { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; line-height: 1; }
+  .medal > span { transform: translateY(-.05em); }
   .medal-1 { background: var(--apex-spark); }
   .medal-2 { background: var(--apex-steel-light); }
   .medal-3 { background: var(--apex-rust); }
+  .standings-source { display: inline-flex; color: white; border: 0; }
+  .standings-source svg { width: 1rem; height: 1rem; }
+  .standings-source:hover { color: var(--apex-spark); border: 0; }
+  .standings-source:focus-visible { outline: 2px solid var(--apex-spark); outline-offset: 3px; }
   .current-empty { margin-top: 2rem; padding: 1.25rem; border-left: 4px solid var(--apex-spark); background: var(--apex-surface-2); }
   .event { padding: 1.5rem 0; border-bottom: 1px solid var(--apex-steel-dark); }
   .finish-list { margin: 1rem 0; }
