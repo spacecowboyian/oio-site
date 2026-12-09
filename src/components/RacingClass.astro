@@ -1,21 +1,24 @@
 ---
+import { displayClassCode } from '../lib/racingResults';
+
 interface Props {
   code: string;
   fullName?: string;
 }
 
 const { code, fullName } = Astro.props;
+const displayCode = displayClassCode(code);
 ---
 
 {fullName ? (
   <details class="class-definition">
-    <summary aria-label={`${code}: ${fullName}`}>
-      <abbr title={fullName}>{code}</abbr>
+    <summary aria-label={`${displayCode}: ${fullName}`}>
+      <abbr title={fullName}>{displayCode}</abbr>
+      <span class="class-tooltip" role="tooltip">{fullName}</span>
     </summary>
-    <span class="class-tooltip" role="tooltip">{fullName}</span>
   </details>
 ) : (
-  <span>{code}</span>
+  <span>{displayCode}</span>
 )}
 
 <style>

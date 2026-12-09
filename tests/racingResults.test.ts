@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { dev } from 'astro';
 import { transpileModule, ModuleKind } from 'typescript';
 import archive from '../src/data/racing-results.json';
 import currentStandings from '../src/data/racing-current-standings.json';
 import review from '../src/data/racing-verification.json';
 import tokens from '../src/styles/apex/tokens.json';
 import { createYearChangeHandler } from '../src/lib/calendarYear';
-import { currentYear, getClassFullName, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, officialSource, placeWords, resultYears } from '../src/lib/racingResults';
+import { currentYear, displayClassCode, getClassFullName, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, officialSource, placeWords, resultYears } from '../src/lib/racingResults';
 
 test('results ordering preserves focused links on same-year ticks and refreshes on rollover', () => {
   let focusedLink = '';
@@ -295,12 +296,60 @@ test('class abbreviations resolve reviewed names for awards, current standings, 
   const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
   assert.equal((page.match(/<RacingClass /g) ?? []).length, 3);
   const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
-  assert.match(component, /<abbr title=\{fullName\}>\{code\}<\/abbr>/);
-  assert.match(component, /<span class="class-tooltip" role="tooltip">\{fullName\}<\/span>/);
+  assert.match(component, /<summary aria-label=\{`\$\{displayCode\}: \$\{fullName\}`\}>\s*<abbr title=\{fullName\}>\{displayCode\}<\/abbr>\s*<span class="class-tooltip" role="tooltip">\{fullName\}<\/span>\s*<\/summary>/);
   assert.match(component, /\.class-definition:hover \.class-tooltip/);
   assert.match(component, /\.class-definition:focus-within \.class-tooltip/);
   assert.match(component, /\.class-definition\[open\] \.class-tooltip/);
   assert.match(component, /summary:focus-visible/);
+});
+
+test('Novice display codes do not change source codes or their definitions', () => {
+  for (const [source, display, name] of [
+    ['NOVICE', 'N', 'Novice'],
+    ['N', 'N', 'Novice'],
+    ['NOVICE/HS', 'N/HS', 'Novice / H Street'],
+    ['NOVICE/STS', 'N/STS', 'Novice / Street Touring S'],
+    ['EP (NOVICE)', 'EP (N)', 'E Prepared (Novice)'],
+    ['MR', 'MR', 'Modified Rear Wheel Drive'],
+  ]) {
+    assert.equal(displayClassCode(source), display);
+    assert.equal(getClassFullName(source), name);
+  }
+  assert.equal(displayClassCode('NOVICEPLUS'), 'NOVICEPLUS');
+  assert.ok(getCurrentSeasonStandings('2026', '2026')!.drivers
+    .flatMap(driver => driver.standings).some(row => row.classCode === 'NOVICE'));
+  assert.ok(getYearResults('2026').events.flatMap(event => event.results)
+    .some(row => row.classCode === 'NOVICE'));
+});
+
+test('visitor pages render Novice codes and definitions in standings and event results', async () => {
+  const server = await dev({ root: process.cwd(), server: { host: '127.0.0.1', port: 0 }, logLevel: 'silent' });
+  try {
+    for (const [year, section, code, name] of [
+      ['2026', 'past-event-results', 'N', 'Novice'],
+      ['2017', 'past-event-results', 'N/HS', 'Novice / H Street'],
+      ['2019', 'past-event-results', 'EP (N)', 'E Prepared (Novice)'],
+      ['2024', 'past-event-results', 'N/STS', 'Novice / Street Touring S'],
+      ['2025', 'award-card', 'MR', 'Modified Rear Wheel Drive'],
+      ...(currentYear === '2026' ? [['2026', 'current-season-standings', 'N', 'Novice']] : []),
+    ]) {
+      const response = await fetch(`http://127.0.0.1:${server.address.port}/${year}/`);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      const sectionStart = html.search(new RegExp(`class="[^"]*\\b${section}\\b`));
+      assert.notEqual(sectionStart, -1, `${year}: ${section}`);
+      const content = html.slice(sectionStart, html.indexOf(section === 'award-card' ? '</article>' : '</section>', sectionStart));
+      const label = `${code}: ${name}`;
+      const summaryStart = content.indexOf(`aria-label="${label}"`);
+      assert.notEqual(summaryStart, -1, `${year}: ${label}`);
+      const summary = content.slice(summaryStart, content.indexOf('</summary>', summaryStart));
+      assert.ok(summary.includes(`title="${name}"`), label);
+      assert.match(summary, new RegExp(`>${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</abbr>`));
+      assert.ok(summary.includes(`>${name}</span>`), label);
+    }
+  } finally {
+    await server.stop();
+  }
 });
 
 test('every rendered result class has a full-name definition', () => {
@@ -331,7 +380,7 @@ test('every rendered result class has a full-name definition', () => {
   assert.equal(getClassFullName('NOVICE/STS'), 'Novice / Street Touring S');
 
   const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
-  assert.match(component, /<span>\{code\}<\/span>/);
+  assert.match(component, /<span>\{displayCode\}<\/span>/);
   assert.match(component, /summary \{[^}]*text-decoration: underline dashed; text-decoration-thickness: 1px/);
   assert.doesNotMatch(component, /span \{[^}]*text-decoration: underline/);
 });

@@ -128,6 +128,10 @@ export function getClassFullName(classCode: string): string | undefined {
   return classFullNames.get(classCode.trim().toUpperCase());
 }
 
+export function displayClassCode(classCode: string): string {
+  return classCode.replace(/\bNOVICE\b/gi, 'N');
+}
+
 function displayLabel(label: string) {
   return label.replace(/\bKCRSCCA\b/g, 'KC Region');
 }
