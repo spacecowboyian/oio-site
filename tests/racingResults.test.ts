@@ -228,7 +228,8 @@ test('recovered Kansas final standings are independent of event trophies', () =>
 test('unavailable sources stay unpublished, and missing years stay empty', () => {
   const year = getYearResults('2026');
   assert.equal(year.withheldEvents, 1);
-  assert.deepEqual(year.events, []);
+  assert.equal(year.events.length, 18);
+  assert.ok(!year.events.some(event => event.date === '2026-03-22'));
   assert.equal(getYearResults('2020').withheldEvents, 7);
   assert.deepEqual(getYearResults('2016').awards, []);
   assert.deepEqual(getYearResults('2016').events, []);
@@ -238,10 +239,61 @@ test('new archive events cannot silently bypass source review', () => {
   const events = archive.rallycross['2026'].events;
   events.push({ ...events[0], event_number: 99 });
   try {
-    assert.deepEqual(getYearResults('2026').events, []);
+    assert.equal(getYearResults('2026').events.length, 18);
     assert.equal(getYearResults('2026').withheldEvents, 2);
   } finally {
     events.pop();
+  }
+});
+
+test('2026 owner-reviewed class results remain separate from season awards', () => {
+  const { events, awards } = getYearResults('2026', '2026');
+  assert.deepEqual(awards, []);
+  assert.deepEqual(events.map(event => event.date), events.map(event => event.date).sort().reverse());
+  assert.deepEqual(getYearResults('2026', '2027').events.map(event => event.date),
+    events.map(event => event.date).sort());
+  const expected: Record<string, string[]> = {
+    '2026-04-12': ['Hudson Smith|EST|3|2009 Honda Fit Sport', 'Miles Smith|EST|6|2009 Honda Fit Sport', 'Ian Jennings|FSP|2|1976 BMW 2002'],
+    '2026-05-02': ['Ryan Redenbaugh|MF|2|1973 MG GTS'],
+    '2026-05-03': ['Ryan Redenbaugh|SA|3|'],
+    '2026-05-17': ['Hudson Smith|EST|4|2009 Honda Fit Sport', 'Miles Smith|EST|8|2009 Honda Fit Sport', 'Ian Jennings|FSP|2|1976 BMW 2002'],
+    '2026-06-20': ['Ryan Redenbaugh|MR|1|1973 MG GTS'],
+    '2026-06-27': ['Ryan Redenbaugh|RX|1|2007 Honda Fit'],
+    '2026-07-12': ['Ryan Redenbaugh|MR|1|1973 MG GTS'],
+    '2026-07-19': ['Ian Jennings|MR|1|1990 Mazda Miata', 'Ryan Redenbaugh|MR|4|1973 MG GTS'],
+    '2026-08-02': ['Miles Smith|MF|1|2009 Honda Fit Sport', 'Ryan Redenbaugh|MR|1|1973 MG GTS', 'Ian Jennings|MR|2|1972 MG MGB-GTS', 'Hudson Smith|NOVICE|1|1972 MG MGB-GTS'],
+    '2026-08-16': ['Hudson Smith|EST|10|2009 Honda Fit Sport', 'Ian Jennings|FSP|1|1976 BMW 2002'],
+    '2026-08-23': ['Ian Jennings|MF|1|2009 Honda Fit Sport', 'Ryan Redenbaugh|MR|1|1973 MG GTS', 'Hudson Smith|NOVICE|1|2009 Honda Fit Sport'],
+    '2026-09-19': ['Ryan Redenbaugh|EST|2|1990 Mazda Miata'],
+    '2026-10-17': ['Ryan Redenbaugh|EST|2|1990 Mazda Miata', 'Keegan Wilhelm|XB|2|1982 Honda Prelude'],
+    '2026-10-18': ['Ryan Redenbaugh|EST|3|1990 Mazda Miata'],
+    '2026-10-25': ['Hudson Smith|HCS|3|1972 Toyota Celica', 'Ian Jennings|HCS|4|1972 Toyota Celica', 'Miles Smith|EST|9|2009 Honda Fit Sport'],
+    '2026-11-01': ['Ian Jennings|MF|1|1972 MG MGB-GTS', 'Ryan Redenbaugh|MR|1|1973 MG GTS', 'Hudson Smith|NOVICE|1|2009 Honda Fit Sport'],
+    '2026-11-07': ['Ian Jennings|SF|4|', 'Ryan Redenbaugh|MR|2|1973 MG GTS', 'Hudson Smith|MR|1|1990 Mazda Miata'],
+    '2026-11-15': ['Ian Jennings|MR|4|1979 Ford Mustang', 'Hudson Smith|NOVICE|1|1990 Mazda Miata'],
+  };
+  assert.deepEqual(Object.keys(expected).sort(), events.map(event => event.date).sort());
+  for (const event of events) {
+    assert.deepEqual(event.results.map(row => [row.driver, row.classCode, row.position, row.car ?? ''].join('|')), expected[event.date]);
+    assert.match(event.source, /^https:\/\/www\.(?:kcrscca|ksscca)\.org\//);
+  }
+  assert.equal(events.find(event => event.date === '2026-06-27')?.series, 'Kansas Region Autocross');
+  assert.ok(events.find(event => event.date === '2026-11-01')?.source.endsWith('/RXE8%20HTML%20FINAL.html'));
+  const march = archive.rallycross['2026'].events[0];
+  assert.equal(march.oio_drivers[0].position, 7);
+  assert.equal(march.oio_drivers[0].official_position_before_dnf_correction, 1);
+});
+
+test('2026 source brief rows still require event review', () => {
+  const reviewed = review.reviewed_events.ksautocross['2026'];
+  const id = reviewed.shift()!;
+  try {
+    const result = getYearResults('2026');
+    assert.equal(result.events.length, 17);
+    assert.equal(result.withheldEvents, 2);
+    assert.ok(!result.events.some(event => event.date === id));
+  } finally {
+    reviewed.unshift(id);
   }
 });
 

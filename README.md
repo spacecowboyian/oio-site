@@ -64,6 +64,51 @@ events require an explicit entry in `reviewed_events` before they can appear.
 Final Kansas Region standings for 2018, 2019, 2020, and 2025 and three moved
 event-source URLs were recovered through the region's public results archive.
 
+#### Coverage status (review still open)
+
+For 2026, the [owner's source review](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558451279)
+checked Class/Final links on the four official indexes:
+[KS RallyCross](https://www.ksscca.org/rallycross-schedule-and-results/),
+[KS Autocross](https://www.ksscca.org/autocross-schedule-and-results/),
+[KC RallyCross](https://www.kcrscca.org/our-racing/rallycross/rallycross-schedule-results/),
+and [KC Autocross](https://www.kcrscca.org/our-racing/autocross/autocross-schedule-and-results/).
+The 18 transcribed events and their individual sources are in
+`src/data/racing-results-2026.json` and gated by `reviewed_events`. The agent
+could not access the regional hosts; independent verification is still needed.
+KC's schedule labels linked pages FINAL, while their Pronto template says
+“UNOFFICIAL RESULTS (INFORMATIONAL ONLY)”. Event 2 and Event 8 use the dates
+on their result pages, which differ from the schedule. March 22 is withheld
+pending reconciliation of Ian's DNF correction and the other class positions.
+The uncertain May 3 and November 7 car spellings are omitted, and the November
+15 No Time entry is not presented as a finish. No 2026 season awards are
+confirmed; [KC RallyCross points](https://www.kcrscca.org/results/rallyx/2026/RXFINAL26.html)
+are an audit candidate, not an award source yet.
+
+The following matrix covers years/series represented in the existing event
+archive plus 2026. **Reviewed** means the existing ledger contains reviewed
+standings, not that the new independent completeness audit is finished.
+**Unavailable** means the archive records no final source; it does not mean
+there were no awards. **Not represented** is not a claim about actual events.
+Source links below are the archive's standings links or the regional indexes.
+Older sources could not be rechecked in this environment.
+
+| Year | KC Autocross | KC RallyCross | KS RallyCross | KS Autocross |
+| --- | --- | --- | --- | --- |
+| 2017 | Unavailable | Unavailable | Not represented | Not represented |
+| 2018 | [Reviewed](https://kcrscca.org/results/solo/2018/2018.membership__points.htm) | [Reviewed](https://www.kcrscca.org/results/rallyx/2018/2018-RallyCross-Standings.htm) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2018/12/rallyx2018__pointsfinal.htm) | Not represented |
+| 2019 | [Reviewed](https://kcrscca.org/results/solo/2019/2019.membership__points.htm) | Unavailable | [Reviewed](https://www.ksscca.org/wp-content/uploads/2019/12/rallyx2019__pointsfinal.htm) | Not represented |
+| 2020 | No championship recorded (COVID) | Unavailable | [Reviewed](https://www.ksscca.org/wp-content/uploads/2021/01/2020rx__points.htm) | Not represented |
+| 2021 | [Reviewed](https://www.kcrscca.org/results/solo/2021/solochamp2021_points.htm) | [Reviewed](https://www.kcrscca.org/2021-rallycross-season-points/) | Unavailable | Not represented |
+| 2022 | [Reviewed](https://www.kcrscca.org/results/solo/2022/2022solochamppoints.htm) | Unavailable | Not represented | Not represented |
+| 2023 | [Reviewed: no OIO awards recorded](https://www.kcrscca.org/results/solo/2023/2023ChampionshipPoints_points.htm) | [Reviewed](https://www.kcrscca.org/results/rallyx/2023/RallyCross_SeasonPoints.html) | Not represented | Not represented |
+| 2024 | [Reviewed: no OIO awards recorded](https://kcrscca.org/results/solo/2024/2024%20kcr%20solo%20championship__yep.htm) | [Provisional snapshot only](https://www.kcrscca.org/results/rallyx/2024/kcr_rallyx_championship_points.htm) | Unavailable | Not represented |
+| 2025 | Not represented | [Reviewed](https://www.kcrscca.org/results/rallyx/2025/2025_kcr_rally_championship_yep.htm) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2025/12/kansas-rallycross-championship-2025__points.htm) | Not represented |
+| 2026 | Awards unconfirmed | Awards unconfirmed | Awards unconfirmed | Awards unconfirmed |
+
+Unavailable cells should be checked against the regional indexes above before
+release. The roster gate remains in force; any newly discovered driver also
+requires independent membership confirmation.
+
 Run `pnpm exec tsx --test tests/racingResults.test.ts` for results regressions.
 Before release, also check Schedule, all year links, official source links,
 desktop/phone layouts, and the production build.

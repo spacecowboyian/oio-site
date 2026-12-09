@@ -17,7 +17,11 @@
     "2024 rallycross is an October 11 snapshot through E7, not verified year-end standings; withhold its season awards.",
     "Kansas Region final season sources were recovered from its official RallyCross schedule/results archive and added to racing-results.json. Kansas event finishes do not establish season awards.",
     "Event corrections are [series, year, event number, driver, source position marker, optional corrected class]. null excludes an unsupported record. DNS is not a classified finish.",
-    "reviewed_events identifies the archive events checked against their official source_url or url. Unlisted events with raw member results returned 404 during review; future additions also require review before publication."
+    "reviewed_events identifies events checked against their official source_url or url. Unlisted archive events remain withheld.",
+    "2026 additions transcribed from the owner source review at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558451279; regional hosts were inaccessible from the agent environment. Independent review remains required.",
+    "Kansas City schedule labels linked result pages FINAL, but the Pronto template says UNOFFICIAL RESULTS (INFORMATIONAL ONLY). May 3 and November 1 use the result-page date where the schedule differs.",
+    "March 22 Kansas City RallyCross remains withheld: the official positions differ from the archive and Ian's DNF correction must be reconciled. The archive is unchanged.",
+    "November 7 Ian's source car text and May 3 Ryan's source car text are withheld pending spelling verification. November 15 Ryan's No Time entry is not a completed finish."
   ],
   "season_awards": {
     "autocross": {
@@ -49,7 +53,8 @@
       "2021": [1, 2, 4, 5, 6, 7, 8, 9, 10],
       "2022": [1, 2, 5, 6, 7, 8, 9, 10],
       "2023": [2, 3, 4, 6, 7, 8],
-      "2024": [1, 2, 4, 8, 10]
+      "2024": [1, 2, 4, 8, 10],
+      "2026": [1, 4, 5, "Halloweenie"]
     },
     "rallycross": {
       "2017": [4, 5],
@@ -60,7 +65,8 @@
       "2022": [3, 4, 7, 9],
       "2023": [1, 3, 4, 8, 10],
       "2024": [1, 3, 4, 5, 6, 7],
-      "2025": [1, 2, 3, 6, 7, 8, 9, 10]
+      "2025": [1, 2, 3, 6, 7, 8, 9, 10],
+      "2026": [2, 4, 5, 6, 8, 9]
     },
     "ksrallycross": {
       "2018": [1, 2, 3, 4, 5],
@@ -68,7 +74,11 @@
       "2020": [1, 2, 3, 4],
       "2021": [1, 2],
       "2024": [1, 2, 3],
-      "2025": [1, 2, 3, 4, 5]
+      "2025": [1, 2, 3, 4, 5],
+      "2026": ["2026-05-02", "2026-06-20", "2026-08-23", "2026-11-07"]
+    },
+    "ksautocross": {
+      "2026": ["2026-06-27", "2026-09-19", "2026-10-17", "2026-10-18"]
     }
   },
   "event_corrections": [

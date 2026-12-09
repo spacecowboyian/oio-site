@@ -1,10 +1,12 @@
 import archive from '../data/racing-results.json';
+import results2026 from '../data/racing-results-2026.json';
 import review from '../data/racing-verification.json';
 
 export const seriesNames = {
   autocross: 'KCRSCCA Autocross',
   rallycross: 'KCRSCCA RallyCross',
   ksrallycross: 'Kansas Region RallyCross',
+  ksautocross: 'Kansas Region Autocross',
 };
 type Series = keyof typeof seriesNames;
 type DriverResult = {
@@ -47,7 +49,7 @@ type SeriesData = Record<string, { events?: Event[] }> & {
   season_standings?: Record<string, Season | string>;
 };
 
-const data = archive as unknown as Record<Series, SeriesData>;
+const data = { ...archive, ksautocross: {} } as unknown as Record<Series, SeriesData>;
 const members: Record<string, string | undefined> = review.members;
 const reviewedAwards = review.season_awards as Record<string, Record<string, string[][]>>;
 const reviewedEvents = review.reviewed_events as Record<Series, Record<string, (number | string)[]>>;
@@ -141,7 +143,7 @@ export function getYearResults(year: string, activeYear = currentYear) {
 
   let withheldEvents = 0;
   const events = (Object.keys(seriesNames) as Series[]).flatMap(series =>
-    (data[series][year]?.events ?? []).flatMap(event => {
+    [...(data[series][year]?.events ?? []), ...(year === '2026' ? results2026[series] as Event[] : [])].flatMap(event => {
       const rawResults = event.results ?? event.oio_drivers ?? [];
       if (!rawResults.some(result => Object.hasOwn(members, result.driver ?? result.name ?? ''))) return [];
       if (!reviewedEvents[series][year]?.includes(event.event_number)) {
