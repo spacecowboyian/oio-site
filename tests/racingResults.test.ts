@@ -4,7 +4,39 @@ import { test } from 'node:test';
 import archive from '../src/data/racing-results.json';
 import review from '../src/data/racing-verification.json';
 import tokens from '../src/styles/apex/tokens.json';
+import { createYearChangeHandler } from '../src/lib/calendarYear';
 import { currentYear, getUpcomingEvents, getYearResults, officialSource, placeWords, resultYears } from '../src/lib/racingResults';
+
+test('results ordering preserves focused links on same-year ticks and refreshes on rollover', () => {
+  let focusedLink = '';
+  let currentYearHref = '/2025/';
+  const yearLinks = ['2025', '2024'];
+  const eventDates = ['2025-01-01', '2025-12-01'];
+  const updateOrder = createYearChangeHandler(year => {
+    focusedLink = '';
+    currentYearHref = `/${year}/`;
+    if (!yearLinks.includes(year)) yearLinks.push(year);
+    yearLinks.sort((a, b) => Number(b) - Number(a));
+    eventDates.sort((a, b) => year === '2025' ? b.localeCompare(a) : a.localeCompare(b));
+  });
+
+  updateOrder('2025');
+  focusedLink = 'year-link';
+  updateOrder('2025');
+  assert.equal(focusedLink, 'year-link');
+  assert.deepEqual(yearLinks, ['2025', '2024']);
+
+  focusedLink = 'result-source-link';
+  updateOrder('2025');
+  assert.equal(focusedLink, 'result-source-link');
+  assert.deepEqual(eventDates, ['2025-12-01', '2025-01-01']);
+
+  updateOrder('2026');
+  assert.equal(focusedLink, '');
+  assert.equal(currentYearHref, '/2026/');
+  assert.deepEqual(yearLinks, ['2026', '2025', '2024']);
+  assert.deepEqual(eventDates, ['2025-01-01', '2025-12-01']);
+});
 
 test('all existing year URLs remain available, including years without season awards', () => {
   assert.ok(resultYears.includes(currentYear));
