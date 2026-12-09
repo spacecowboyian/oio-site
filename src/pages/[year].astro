@@ -113,7 +113,7 @@ const base = import.meta.env.BASE_URL;
     <section aria-labelledby="source-notes" class="results-section source-notes">
       <h2 id="source-notes">Sources &amp; coverage</h2>
       <p>Only verified OIO members are shown. Historical coverage is incomplete; unavailable standings are not reconstructed from individual events.</p>
-      {year === '2026' && <p>2026 event rows are based on the owner’s source review. Kansas City schedule links are labeled FINAL, though the result-page template says “UNOFFICIAL RESULTS (INFORMATIONAL ONLY)”. Independent review is pending.</p>}
+      {year === '2026' && <p>2026 event rows are based on source review from the official regional results pages. Kansas City schedule links are labeled FINAL, though the result-page template says “UNOFFICIAL RESULTS (INFORMATIONAL ONLY)”. Ian's March 22 finish is withheld pending reconciliation. Independent review is pending.</p>}
       {withheldEvents > 0 && <p>{withheldEvents} archived {withheldEvents === 1 ? 'event awaits' : 'events await'} source verification. Unavailable or unreviewed results remain unpublished.</p>}
       {sources.length === 0 && <p>No verified season awards are available for this year.</p>}
       <ul>

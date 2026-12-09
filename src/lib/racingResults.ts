@@ -150,9 +150,11 @@ export function getYearResults(year: string, activeYear = currentYear) {
         withheldEvents++;
         return [];
       }
+      const reviewedDrivers = review.reviewed_event_drivers.find(([s, y, n]) =>
+        s === series && y === year && n === event.event_number)?.[3] as string[] | undefined;
       const results = rawResults.flatMap(result => {
         const driver = result.driver ?? result.name ?? '';
-        if (!Object.hasOwn(members, driver)) return [];
+        if (!Object.hasOwn(members, driver) || (reviewedDrivers && !reviewedDrivers.includes(driver))) return [];
         const correction = review.event_corrections.find(([s, y, n, d]) =>
           s === series && y === year && n === event.event_number && d === driver);
         const marker = correction?.[4];

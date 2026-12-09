@@ -131,7 +131,7 @@ test('visitor-facing event results omit trophy markers and cars without source s
 });
 
 test('only individually reviewed season standings become awards', () => {
-  const expected = { 2018: 5, 2019: 6, 2020: 3, 2021: 5, 2022: 1, 2023: 1, 2025: 6 };
+  const expected = { 2018: 5, 2019: 7, 2020: 5, 2021: 5, 2022: 1, 2023: 1, 2025: 6 };
   for (const [year, count] of Object.entries(expected)) {
     assert.equal(getYearResults(year).awards.length, count, year);
   }
@@ -211,7 +211,7 @@ test('later event schema retains explicit trophies without inferring one from a 
 });
 
 test('recovered Kansas final standings are independent of event trophies', () => {
-  const awards = getYearResults('2020').awards;
+  const awards = getYearResults('2020').awards.filter(award => award.series === 'Kansas Region RallyCross');
   assert.equal(awards.length, 3);
   assert.ok(awards.every(award => award.series === 'Kansas Region RallyCross'));
   assert.deepEqual(awards.map(award => [award.driver, award.classCode, award.marker]), [
@@ -225,11 +225,24 @@ test('recovered Kansas final standings are independent of event trophies', () =>
   assert.equal(genesis.results[0].trophy, true);
 });
 
+test('reviewed KC championships retain source markers and 2022 points do not create awards', () => {
+  for (const [year, expected] of [
+    ['2019', [['Ryan Redenbaugh', 'MR', '1T']]],
+    ['2020', [['Ian Jennings', 'PF', '1T'], ['Ryan Redenbaugh', 'MR', '1T']]],
+  ] as const) {
+    const awards = getYearResults(year).awards.filter(award => award.series === 'KCRSCCA RallyCross');
+    assert.deepEqual(awards.map(({ driver, classCode, marker }) => [driver, classCode, marker]), expected);
+    assert.ok(awards.every(award => award.source === `https://www.kcrscca.org/${year}-rallycross-season-points/` && award.champion && award.trophy));
+  }
+  const result = getYearResults('2022');
+  assert.ok(result.sources.some(source => source.source === 'https://www.kcrscca.org/2022-rallycross-season-points/'));
+  assert.ok(!result.awards.some(award => award.series === 'KCRSCCA RallyCross'));
+});
+
 test('unavailable sources stay unpublished, and missing years stay empty', () => {
   const year = getYearResults('2026');
-  assert.equal(year.withheldEvents, 1);
-  assert.equal(year.events.length, 18);
-  assert.ok(!year.events.some(event => event.date === '2026-03-22'));
+  assert.equal(year.withheldEvents, 0);
+  assert.equal(year.events.length, 19);
   assert.equal(getYearResults('2020').withheldEvents, 7);
   assert.deepEqual(getYearResults('2016').awards, []);
   assert.deepEqual(getYearResults('2016').events, []);
@@ -239,20 +252,21 @@ test('new archive events cannot silently bypass source review', () => {
   const events = archive.rallycross['2026'].events;
   events.push({ ...events[0], event_number: 99 });
   try {
-    assert.equal(getYearResults('2026').events.length, 18);
-    assert.equal(getYearResults('2026').withheldEvents, 2);
+    assert.equal(getYearResults('2026').events.length, 19);
+    assert.equal(getYearResults('2026').withheldEvents, 1);
   } finally {
     events.pop();
   }
 });
 
-test('2026 owner-reviewed class results remain separate from season awards', () => {
+test('2026 source-reviewed class results remain separate from season awards', () => {
   const { events, awards } = getYearResults('2026', '2026');
   assert.deepEqual(awards, []);
   assert.deepEqual(events.map(event => event.date), events.map(event => event.date).sort().reverse());
   assert.deepEqual(getYearResults('2026', '2027').events.map(event => event.date),
     events.map(event => event.date).sort());
   const expected: Record<string, string[]> = {
+    '2026-03-22': ['Ryan Redenbaugh|MR|3|1990 Mazda Miata', 'Miles Smith|MR|4|1985 Toyota MR2', 'Hudson Smith|NOVICE|1|2009 Honda Fit Sport'],
     '2026-04-12': ['Hudson Smith|EST|3|2009 Honda Fit Sport', 'Miles Smith|EST|6|2009 Honda Fit Sport', 'Ian Jennings|FSP|2|1976 BMW 2002'],
     '2026-05-02': ['Ryan Redenbaugh|MF|2|1973 MG GTS'],
     '2026-05-03': ['Ryan Redenbaugh|SA|3|'],
@@ -282,6 +296,18 @@ test('2026 owner-reviewed class results remain separate from season awards', () 
   const march = archive.rallycross['2026'].events[0];
   assert.equal(march.oio_drivers[0].position, 7);
   assert.equal(march.oio_drivers[0].official_position_before_dnf_correction, 1);
+  assert.equal(events.find(event => event.date === '2026-03-22')?.source, 'https://www.kcrscca.org/results/rallyx/2026/kcrx_event_1.html');
+});
+
+test('March partial review does not permit newly added or disputed rows', () => {
+  const event = archive.rallycross['2026'].events[0];
+  event.oio_drivers.push({ ...event.oio_drivers[1], name: 'Richard Thompson' });
+  try {
+    const rows = getYearResults('2026').events.find(row => row.date === '2026-03-22')!.results;
+    assert.deepEqual(rows.map(row => row.driver), ['Ryan Redenbaugh', 'Miles Smith', 'Hudson Smith']);
+  } finally {
+    event.oio_drivers.pop();
+  }
 });
 
 test('2026 source brief rows still require event review', () => {
@@ -289,8 +315,8 @@ test('2026 source brief rows still require event review', () => {
   const id = reviewed.shift()!;
   try {
     const result = getYearResults('2026');
-    assert.equal(result.events.length, 17);
-    assert.equal(result.withheldEvents, 2);
+    assert.equal(result.events.length, 18);
+    assert.equal(result.withheldEvents, 1);
     assert.ok(!result.events.some(event => event.date === id));
   } finally {
     reviewed.unshift(id);

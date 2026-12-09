@@ -18,9 +18,10 @@
     "Kansas Region final season sources were recovered from its official RallyCross schedule/results archive and added to racing-results.json. Kansas event finishes do not establish season awards.",
     "Event corrections are [series, year, event number, driver, source position marker, optional corrected class]. null excludes an unsupported record. DNS is not a classified finish.",
     "reviewed_events identifies events checked against their official source_url or url. Unlisted archive events remain withheld.",
-    "2026 additions transcribed from the owner source review at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558451279; regional hosts were inaccessible from the agent environment. Independent review remains required.",
+    "2026 additions transcribed from source review of the official regional results pages at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558451279; regional hosts were inaccessible from the agent environment. Independent review remains required.",
+    "2019 and 2020 Kansas City season awards and the 2022 no-award decision are based on source reviews at https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558818663 and https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558742001; regional hosts were inaccessible from the agent environment.",
     "Kansas City schedule labels linked result pages FINAL, but the Pronto template says UNOFFICIAL RESULTS (INFORMATIONAL ONLY). May 3 and November 1 use the result-page date where the schedule differs.",
-    "March 22 Kansas City RallyCross remains withheld: the official positions differ from the archive and Ian's DNF correction must be reconciled. The archive is unchanged.",
+    "March 22 Kansas City RallyCross is restricted to three source-reviewed drivers. Ian's official first place and archive's seventh-place DNF correction remain disputed; the original correction is preserved in the archive.",
     "November 7 Ian's source car text and May 3 Ryan's source car text are withheld pending spelling verification. November 15 Ryan's No Time entry is not a completed finish."
   ],
   "season_awards": {
@@ -34,6 +35,8 @@
     },
     "rallycross": {
       "2018": [["Ian Jennings", "pf", "1"]],
+      "2019": [["Ryan Redenbaugh", "mr", "1T"]],
+      "2020": [["Ian Jennings", "pf", "1T"], ["Ryan Redenbaugh", "mr", "1T"]],
       "2021": [["Ryan Redenbaugh", "mr", "1"]],
       "2023": [["Ryan Redenbaugh", "mr", "1T"]],
       "2025": [["Ian Jennings", "mr", "2T"], ["Miles Smith", "mr", "4T"], ["Ryan Redenbaugh", "mf", "3T"]]
@@ -66,7 +69,7 @@
       "2023": [1, 3, 4, 8, 10],
       "2024": [1, 3, 4, 5, 6, 7],
       "2025": [1, 2, 3, 6, 7, 8, 9, 10],
-      "2026": [2, 4, 5, 6, 8, 9]
+      "2026": [1, 2, 4, 5, 6, 8, 9]
     },
     "ksrallycross": {
       "2018": [1, 2, 3, 4, 5],
@@ -81,6 +84,9 @@
       "2026": ["2026-06-27", "2026-09-19", "2026-10-17", "2026-10-18"]
     }
   },
+  "reviewed_event_drivers": [
+    ["rallycross", "2026", 1, ["Ryan Redenbaugh", "Miles Smith", "Hudson Smith"]]
+  ],
   "event_corrections": [
     ["autocross", "2019", 6, "Ryan Redenbaugh", "2"],
     ["autocross", "2019", 8, "Ryan Redenbaugh", "3T"],
@@ -105,6 +111,8 @@
     ["rallycross", "2025", 10, "Ryan Redenbaugh", "2T"],
     ["rallycross", "2025", 10, "Ian Jennings", "7"],
     ["rallycross", "2025", 10, "Hudson Smith", "8"],
+    ["rallycross", "2026", 1, "Ryan Redenbaugh", "3"],
+    ["rallycross", "2026", 1, "Miles Smith", "4"],
     ["ksrallycross", "2018", 1, "Ryan Redenbaugh", "2T"],
     ["ksrallycross", "2018", 1, "Richard Thompson", "3"],
     ["ksrallycross", "2018", 2, "Ian Jennings", "3T"],
