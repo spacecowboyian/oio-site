@@ -323,7 +323,12 @@ test('every rendered result class has a full-name definition', () => {
   assert.equal(getClassFullName('EST'), 'E Street Touring');
   assert.equal(getClassFullName('RX'), 'Rallycross');
   assert.equal(getClassFullName('O4'), 'Open All Wheel Drive');
+  assert.equal(getClassFullName('EP'), 'E Prepared');
+  assert.equal(getClassFullName('HS'), 'H Street');
+  assert.equal(getClassFullName('STS'), 'Street Touring S');
   assert.equal(getClassFullName('EP (NOVICE)'), 'E Prepared (Novice)');
+  assert.equal(getClassFullName('NOVICE/HS'), 'Novice / H Street');
+  assert.equal(getClassFullName('NOVICE/STS'), 'Novice / Street Touring S');
 
   const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
   assert.match(component, /<span>\{code\}<\/span>/);

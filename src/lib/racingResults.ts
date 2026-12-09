@@ -72,15 +72,12 @@ for (const series of Object.keys(seriesNames) as Series[]) {
 }
 for (const [code, fullName] of Object.entries({
   CAMT: 'Classic American Muscle Traditional',
-  'EP (NOVICE)': 'E Prepared (Novice)',
   EST: 'E Street Touring',
   FP: 'F Prepared',
   O4: 'Open All Wheel Drive',
   RX: 'Rallycross',
   SA: 'Stock All Wheel Drive',
   STF: 'Street Touring FWD',
-  'NOVICE/HS': 'Novice / H Street',
-  'NOVICE/STS': 'Novice / Street Touring S',
   XA: 'Xtreme Street A',
   XB: 'Xtreme Street B',
   XP: 'X Prepared',
@@ -89,6 +86,16 @@ for (const [code, fullName] of Object.entries({
 }
 classFullNames.set('N', 'Novice');
 classFullNames.set('NOVICE', 'Novice');
+for (const [compound, component] of Object.entries({
+  'EP (NOVICE)': 'EP',
+  'NOVICE/HS': 'HS',
+  'NOVICE/STS': 'STS',
+})) {
+  const componentName = classFullNames.get(component);
+  if (componentName) {
+    classFullNames.set(compound, compound === 'EP (NOVICE)' ? `${componentName} (Novice)` : `Novice / ${componentName}`);
+  }
+}
 const homepageDrivers = ['Ian Jennings', 'Ryan Redenbaugh', 'Richard Thompson'];
 export const currentYear = String(new Date().getFullYear());
 const upcomingEvents: UpcomingEvent[] = [{
