@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { transpileModule, ModuleKind } from 'typescript';
 import archive from '../src/data/racing-results.json';
 import review from '../src/data/racing-verification.json';
 import tokens from '../src/styles/apex/tokens.json';
@@ -36,6 +38,43 @@ test('results ordering preserves focused links on same-year ticks and refreshes 
   assert.equal(currentYearHref, '/2026/');
   assert.deepEqual(yearLinks, ['2026', '2025', '2024']);
   assert.deepEqual(eventDates, ['2025-01-01', '2025-12-01']);
+});
+
+test('current standings follow the local year on load, rollover, and restoration', () => {
+  const page = readFileSync(new URL('../src/pages/[year].astro', import.meta.url), 'utf8');
+  const script = page.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script);
+  const js = transpileModule(script.replace(/import \{ createYearChangeHandler \} from '[^']+';/, ''), {
+    compilerOptions: { module: ModuleKind.None },
+  }).outputText;
+
+  for (const initialYear of [2026, 2027]) {
+    let year = initialYear;
+    let tick = () => {};
+    const standings = { hidden: false };
+    const document = {
+      querySelector: (selector: string) => {
+        if (selector === '.past-event-results') return { dataset: { year: '2026' } };
+        if (selector === '[data-current-season-standings]') return standings;
+        return null;
+      },
+      querySelectorAll: () => [],
+    };
+    class LocalDate extends Date {
+      constructor() { super(year, 0, 1); }
+    }
+    runInNewContext(js, {
+      createYearChangeHandler, document, Date: LocalDate,
+      window: { setInterval: (callback: () => void) => { tick = callback; } },
+    });
+    assert.equal(standings.hidden, initialYear !== 2026);
+    year = 2027;
+    tick();
+    assert.equal(standings.hidden, true);
+    year = 2026;
+    tick();
+    assert.equal(standings.hidden, false);
+  }
 });
 
 test('all existing year URLs remain available, including years without season awards', () => {

@@ -236,6 +236,8 @@ const base = import.meta.env.BASE_URL;
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   };
   const sortEvents = (activeYear: string) => {
+    const standings = document.querySelector<HTMLElement>('[data-current-season-standings]');
+    if (standings) standings.hidden = sectionYear !== activeYear;
     const currentYearLink = document.querySelector<HTMLAnchorElement>('[data-current-year-link]');
     if (currentYearLink) currentYearLink.href = `${base}${activeYear}/`;
     if (yearLinks) {
