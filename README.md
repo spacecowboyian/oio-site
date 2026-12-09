@@ -103,9 +103,18 @@ unconfirmed. Ian's PF and Ryan's MR rows lack trophy markers and appear below
 the minimum events required by the [supplemental regulations](https://www.kcrscca.org/wp-content/uploads/2019/10/Supplemental-Regulations_v1.4_FINAL.pdf),
 so no 2022 KC RallyCross awards are asserted.
 
+The [independent 2017 source review](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7559503131)
+located the championship points page through the [official KC RallyCross archive](https://www.kcrscca.org/2017-rallycross-events-results/).
+Generated November 5, 2017 after the five listed events, it lists Ian Jennings
+in Stock Front (SF), tied second (`2T`), with 170 points and scores in only two
+event columns. This resolves the missing points-source gap, not award eligibility:
+contemporary 2017 participation rules and membership/award evidence still need
+verification. No season award is asserted from this candidate. The official
+2017 KC Autocross archive also exists, but its year-end points remain unlocated.
+
 | Year | KC Autocross | KC RallyCross | KS RallyCross | KS Autocross |
 | --- | --- | --- | --- | --- |
-| 2017 | Unavailable | Unavailable | Not represented | Not represented |
+| 2017 | Unavailable | [Points source reviewed: Ian SF 2T candidate; eligibility unverified](https://www.kcrscca.org/results/rallyx/2017/2017-kcrscca-rallycross-championship__points.htm) | Not represented | Not represented |
 | 2018 | [Reviewed](https://kcrscca.org/results/solo/2018/2018.membership__points.htm) | [Reviewed](https://www.kcrscca.org/results/rallyx/2018/2018-RallyCross-Standings.htm) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2018/12/rallyx2018__pointsfinal.htm) | Not represented |
 | 2019 | [Reviewed](https://kcrscca.org/results/solo/2019/2019.membership__points.htm) | [Source reviewed: Ryan 1T](https://www.kcrscca.org/2019-rallycross-season-points/) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2019/12/rallyx2019__pointsfinal.htm) | Not represented |
 | 2020 | No championship recorded (COVID) | [Source reviewed: Ian and Ryan 1T](https://www.kcrscca.org/2020-rallycross-season-points/) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2021/01/2020rx__points.htm) | Not represented |
