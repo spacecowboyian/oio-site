@@ -303,7 +303,7 @@ test('class abbreviations resolve reviewed names for awards, current standings, 
   assert.match(component, /summary:focus-visible/);
 });
 
-test('every rendered result class has a sourced full-name definition', () => {
+test('every rendered result class has a full-name definition', () => {
   const codes = new Set<string>();
   for (const year of resultYears) {
     const results = getYearResults(year);
@@ -317,7 +317,7 @@ test('every rendered result class has a sourced full-name definition', () => {
   }
 
   for (const code of codes) {
-    assert.ok(getClassFullName(code)?.trim(), `Missing verified class definition for ${code}`);
+    assert.ok(getClassFullName(code)?.trim(), `Missing full-name definition for ${code}`);
   }
   assert.equal(getClassFullName('CAMT'), 'Classic American Muscle Traditional');
   assert.equal(getClassFullName('EST'), 'E Street Touring');
@@ -327,7 +327,8 @@ test('every rendered result class has a sourced full-name definition', () => {
 
   const component = readFileSync(new URL('../src/components/RacingClass.astro', import.meta.url), 'utf8');
   assert.match(component, /<span>\{code\}<\/span>/);
-  assert.doesNotMatch(component, /\.class-code\s*\{/);
+  assert.match(component, /summary \{[^}]*text-decoration: underline dashed; text-decoration-thickness: 1px/);
+  assert.doesNotMatch(component, /span \{[^}]*text-decoration: underline/);
 });
 
 test('season award and current standings cards put the driver name beside the illustration', () => {
