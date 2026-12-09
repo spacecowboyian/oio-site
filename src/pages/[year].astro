@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { currentYear, getUpcomingEvents, getYearResults, placeWords, resultYears } from '../lib/racingResults';
+import { currentYear, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, placeWords, resultYears } from '../lib/racingResults';
 
 export function getStaticPaths() {
   return [...new Set([...resultYears, String(Number(currentYear) + 1)])]
@@ -9,6 +9,7 @@ export function getStaticPaths() {
 
 const year = Astro.params.year!;
 const { awards, driverAwards, events, sources, withheldEvents } = getYearResults(year);
+const currentStandings = getCurrentSeasonStandings(year);
 const upcoming = getUpcomingEvents(year);
 const base = import.meta.env.BASE_URL;
 ---
@@ -85,6 +86,39 @@ const base = import.meta.env.BASE_URL;
       </section>
     )}
 
+    {currentStandings && currentStandings.drivers.length > 0 && (
+      <section aria-labelledby="current-season-standings" class="results-section current-season-standings" data-current-season-standings>
+        <p class="eyebrow">Region-reported provisional standings · {currentStandings.asOf}</p>
+        <h2 id="current-season-standings">Current Season Standings</h2>
+        <p class="muted">{currentStandings.notice}</p>
+        <div class="standings-grid">
+          {currentStandings.drivers.map(driver => (
+            <article class="standing-card">
+              <div class="driver-stage">
+                {driver.image
+                  ? <img src={`${base}${driver.image}`} alt={`Illustration of ${driver.driver}`} width="180" height="200" />
+                  : <span class="no-photo" aria-label="No approved driver image">OIO Racing</span>}
+              </div>
+              <div class="driver-body">
+                <h3>{driver.driver}</h3>
+                <ul class="standing-entries">
+                  {driver.standings.map(standing => (
+                    <li>
+                      <p class="eyebrow">{standing.series}</p>
+                      <p class="muted">{standing.snapshot}</p>
+                      <p><strong>{standing.className}</strong> · {standing.tied ? 'Tied ' : ''}{placeWords(standing.position).toLowerCase()} · {standing.points} points</p>
+                      <a class="source-link" href={standing.source}>Official points table →</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="muted">{currentStandings.withheldNote}</p>
+      </section>
+    )}
+
     <section aria-labelledby="event-results" class="results-section past-event-results" data-year={year}>
       <p class="eyebrow">Past results</p>
       <h2 id="event-results">Past event results</h2>
@@ -145,7 +179,9 @@ const base = import.meta.env.BASE_URL;
   .upcoming-list li { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
   .upcoming-list li > :last-child { grid-column: 2; }
   .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); margin-top: 1.5rem; }
+  .standings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); margin: 1.5rem 0; }
   .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
+  .standing-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
   .driver-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; height: clamp(13rem, 20vw, 17rem); border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
   .driver-stage img { width: auto; height: 90%; object-fit: contain; }
   .no-photo { display: grid; place-items: center; width: 100%; height: 100%; color: var(--apex-steel-light); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -156,6 +192,11 @@ const base = import.meta.env.BASE_URL;
   .driver-awards li:first-child { border-top: 0; padding-top: 0; }
   .driver-awards p { margin-bottom: .45rem; }
   .driver-awards .eyebrow { margin-top: 0; }
+  .standing-entries { list-style: none; padding: 0; margin: .75rem 0 0; }
+  .standing-entries li { padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
+  .standing-entries li:first-child { border-top: 0; padding-top: 0; }
+  .standing-entries p { margin-bottom: .45rem; }
+  .standing-entries .eyebrow { margin-top: 0; }
   .award-place { display: flex; align-items: center; gap: .5rem; }
   .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; }
   .medal-1 { background: var(--apex-spark); }
@@ -173,10 +214,14 @@ const base = import.meta.env.BASE_URL;
   @media (max-width: 540px) {
     .driver-stage { height: 12rem; }
     .driver-body { padding: 1.1rem; }
+    .standings-grid { grid-template-columns: minmax(0, 1fr); }
     .upcoming-list li { grid-template-columns: 1fr; }
     .upcoming-list li > :last-child { grid-column: 1; }
     .finish-list li { gap: .35rem .7rem; }
     .finish-list li strong { min-width: 100%; }
+  }
+  @media (min-width: 541px) and (max-width: 900px) {
+    .standings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 

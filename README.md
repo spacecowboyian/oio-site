@@ -85,8 +85,16 @@ Ian's disputed official first place and archived seventh-place DNF correction
 remain withheld pending reconciliation.
 The uncertain May 3 and November 7 car spellings are omitted, and the November
 15 No Time entry is not presented as a finish. No 2026 season awards are
-confirmed; [KC RallyCross points](https://www.kcrscca.org/results/rallyx/2026/RXFINAL26.html)
-are an audit candidate, not an award source yet.
+confirmed. Separate region-reported provisional standings from four 2026 points
+tables are displayed on `/2026/`, using the [KC RallyCross](https://www.kcrscca.org/results/rallyx/2026/RXFINAL26.html),
+[KS RallyCross](https://www.ksscca.org/rallycross-season-points/),
+[KC Solo](https://www.kcrscca.org/results/solo/2026/Season%20Points%20Thru%208.html),
+and [KS Autocross](https://www.ksscca.org/autocross-season-points/) sources.
+Their snapshots have different dates and coverage and are not synchronized or
+year-end certified. Ian's KC RallyCross MR line is withheld because it depends on
+the disputed March 22 finish. Direct source re-fetches remain unavailable in this
+agent environment, so confirm the snapshots and remaining event/season coverage
+before release.
 
 The following matrix covers years/series represented in the existing event
 archive plus 2026. **Reviewed** means the existing ledger contains reviewed

@@ -1,0 +1,53 @@
+{
+  "year": "2026",
+  "as_of": "2026-12-09",
+  "notice": "These region-reported provisional standings come from snapshots with different dates and coverage; they are not synchronized or year-end certified.",
+  "withheld_note": "KCR RallyCross: Ian Jennings' MR fourth-place, 340-point line is withheld because it depends on the disputed March 22 finish.",
+  "series": [
+    {
+      "name": "KCRSCCA RallyCross",
+      "source_url": "https://www.kcrscca.org/results/rallyx/2026/RXFINAL26.html",
+      "snapshot": "Events E1, E2, E4–E6, E8–E10; E3 and E7 were cancelled.",
+      "standings": [
+        { "driver": "Hudson Smith", "class": "Novice", "position": 1, "points": 400 },
+        { "driver": "Ryan Redenbaugh", "class": "MR", "position": 2, "points": 430 },
+        { "driver": "Ryan Redenbaugh", "class": "SA", "position": 7, "points": 70 },
+        { "driver": "Ian Jennings", "class": "MF", "position": 5, "points": 100 },
+        { "driver": "Miles Smith", "class": "MF", "position": 7, "points": 80 },
+        { "driver": "Miles Smith", "class": "MR", "position": 10, "points": 60 }
+      ]
+    },
+    {
+      "name": "Kansas Region RallyCross",
+      "source_url": "https://www.ksscca.org/rallycross-season-points/",
+      "snapshot": "Through four events · November 7; the December 12 event is still scheduled.",
+      "standings": [
+        { "driver": "Hudson Smith", "class": "N", "position": 1, "points": 200 },
+        { "driver": "Ryan Redenbaugh", "class": "MR", "position": 1, "points": 300 },
+        { "driver": "Ryan Redenbaugh", "class": "MF", "position": 4, "tied": true, "points": 80 },
+        { "driver": "Ian Jennings", "class": "MF", "position": 1, "tied": true, "points": 100 },
+        { "driver": "Ian Jennings", "class": "SF", "position": 5, "points": 60 }
+      ]
+    },
+    {
+      "name": "KCRSCCA Autocross",
+      "source_url": "https://www.kcrscca.org/results/solo/2026/Season%20Points%20Thru%208.html",
+      "snapshot": "Through Event 8 · September 27; later October event results are not included.",
+      "standings": [
+        { "driver": "Ian Jennings", "class": "FSP", "position": 3, "points": 260 },
+        { "driver": "Ian Jennings", "class": "EST", "position": 14, "points": 60 },
+        { "driver": "Ryan Redenbaugh", "class": "EST", "position": 17, "points": 10 },
+        { "driver": "Hudson Smith", "class": "EST", "position": 9, "points": 175 },
+        { "driver": "Miles Smith", "class": "EST", "position": 13, "points": 60 }
+      ]
+    },
+    {
+      "name": "Kansas Region Autocross",
+      "source_url": "https://www.ksscca.org/autocross-season-points/",
+      "snapshot": "One event only · June 27.",
+      "standings": [
+        { "driver": "Ryan Redenbaugh", "class": "RX", "position": 1, "points": 100 }
+      ]
+    }
+  ]
+}

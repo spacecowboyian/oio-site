@@ -1,5 +1,6 @@
 import archive from '../data/racing-results.json';
 import results2026 from '../data/racing-results-2026.json';
+import currentStandings from '../data/racing-current-standings.json';
 import review from '../data/racing-verification.json';
 
 export const seriesNames = {
@@ -107,6 +108,58 @@ export function getUpcomingEvents(year: string, today = new Date(), activeYear =
   return year === activeYear
     ? upcomingEvents.filter(event => event.year === year && event.date >= date)
     : [];
+}
+
+export function getCurrentSeasonStandings(year: string, activeYear = currentYear) {
+  if (year !== currentStandings.year || year !== activeYear) return undefined;
+
+  const drivers = new Map<string, {
+    driver: string;
+    image: string | undefined;
+    standings: {
+      series: string;
+      className: string;
+      position: number;
+      tied: boolean;
+      points: number;
+      snapshot: string;
+      source: string;
+    }[];
+  }>();
+
+  for (const series of currentStandings.series) {
+    for (const standing of series.standings) {
+      if (!Object.hasOwn(members, standing.driver)) continue;
+      let driver = drivers.get(standing.driver);
+      if (!driver) {
+        driver = { driver: standing.driver, image: members[standing.driver], standings: [] };
+        drivers.set(standing.driver, driver);
+      }
+      driver.standings.push({
+        series: series.name,
+        className: standing.class,
+        position: standing.position,
+        tied: standing.tied ?? false,
+        points: standing.points,
+        snapshot: series.snapshot,
+        source: officialSource(series.source_url),
+      });
+    }
+  }
+
+  const orderedDrivers = [...drivers.values()].sort((a, b) => {
+    const aIndex = homepageDrivers.indexOf(a.driver);
+    const bIndex = homepageDrivers.indexOf(b.driver);
+    if (aIndex !== -1 || bIndex !== -1) return (aIndex === -1 ? homepageDrivers.length : aIndex) - (bIndex === -1 ? homepageDrivers.length : bIndex);
+    return a.driver.localeCompare(b.driver);
+  });
+
+  return {
+    asOf: currentStandings.as_of,
+    notice: currentStandings.notice,
+    withheldNote: currentStandings.withheld_note,
+    drivers: orderedDrivers,
+  };
 }
 
 export function getYearResults(year: string, activeYear = currentYear) {
