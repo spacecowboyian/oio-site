@@ -58,7 +58,8 @@ archive, record the driver/class/position marker in the review ledger, confirm
 membership, and reuse an already-public approved image. A first-place season
 standing is distinct from a published `T` trophy marker. Event wins and event
 `T` markers must never establish season awards. The cited 2024 rallycross page is
-an October snapshot, so its season awards remain withheld. Missing standings and
+an October snapshot whose final status and award eligibility remain unconfirmed;
+its season awards remain withheld. Missing standings and
 event sources stay unpublished rather than being reconstructed. New archive
 events require an explicit entry in `reviewed_events` before they can appear.
 When `reviewed_event_drivers` restricts an event, only the listed members may
@@ -97,11 +98,11 @@ agent environment, so confirm the snapshots and remaining event/season coverage
 before release.
 
 The following matrix covers years/series represented in the existing event
-archive plus 2026. **Reviewed** means the existing ledger contains reviewed
-standings, not that the new independent completeness audit is finished.
+archive plus 2026. **Reviewed** means standings were reviewed in the existing
+ledger or an independent source audit, not that the completeness audit is finished.
 **Unavailable** means the archive records no final source; it does not mean
 there were no awards. **Not represented** is not a claim about actual events.
-Source links below are the archive's standings links or the regional indexes.
+Source links below are standings links or the regional indexes.
 Older sources could not be rechecked in this environment.
 The [2019](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558818663)
 and [2020/2022](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7558742001)
@@ -110,6 +111,32 @@ points page was posted December 15; final status and eligibility remain
 unconfirmed. Ian's PF and Ryan's MR rows lack trophy markers and appear below
 the minimum events required by the [supplemental regulations](https://www.kcrscca.org/wp-content/uploads/2019/10/Supplemental-Regulations_v1.4_FINAL.pdf),
 so no 2022 KC RallyCross awards are asserted.
+
+The [independent 2022–2024 audit](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7567486921)
+found the [2022 Kansas Solo final points](https://www.ksscca.org/wp-content/uploads/2023/01/solo2022__points.htm),
+generated January 18, 2023, through the [Kansas Solo archive](https://www.ksscca.org/autocross-schedule-and-results/).
+Ian (STH and STS, eighth in each), Ryan (CS tenth, STH fifth, and XP third),
+and Keegan (HS thirteenth) appear without trophy markers; Richard, Miles, Hudson,
+and Parker do not appear. No additional OIO season award is verified. Ian's KC Solo STX
+`3T` remains in the ledger. For 2023, the reviewed KC Solo source records no
+OIO awards and Ryan's KC RallyCross MR `1T` remains the only recorded award.
+The [Kansas RallyCross archive](https://www.ksscca.org/rallycross-schedule-and-results/)
+has no 2022–2024 season points table in the audit, and the Kansas Solo archive
+has no 2023/2024 season table; event results cannot establish season awards.
+
+The audit reports that the [KC RallyCross archive](https://www.kcrscca.org/our-racing/rallycross/rallycross-results-archive/)
+describes 2012–2024 results and standings as complete. Its
+[2024 points table](https://www.kcrscca.org/results/rallyx/2024/kcr_rallyx_championship_points.htm),
+generated October 11 after seven listed events, lists Ian MR `2T` (450 points,
+five scored events) and Ryan PF `2T` (270 points, three scored events); Miles MR
+is fifth without `T`. The [2019 supplemental rules](https://www.kcrscca.org/wp-content/uploads/2019/10/Supplemental-Regulations_v1.4_FINAL.pdf#page=7)
+require four class events in a seven-event season and membership eligibility.
+The finality of the snapshot, the rules applicable in 2024, membership eligibility,
+and an official year-end award roster remain unconfirmed. Both `2T` rows are
+candidates only, not verified awards; Ryan's three scored events particularly
+need reconciliation. The regional hosts could not be independently accessed from
+this environment. The public-results hold remains until the complete source and
+membership review is finished.
 
 The [independent 2017 source review](https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7559503131)
 located the championship points page through the [official KC RallyCross archive](https://www.kcrscca.org/2017-rallycross-events-results/).
@@ -127,9 +154,9 @@ verification. No season award is asserted from this candidate. The official
 | 2019 | [Reviewed](https://kcrscca.org/results/solo/2019/2019.membership__points.htm) | [Source reviewed: Ryan 1T](https://www.kcrscca.org/2019-rallycross-season-points/) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2019/12/rallyx2019__pointsfinal.htm) | Not represented |
 | 2020 | No championship recorded (COVID) | [Source reviewed: Ian and Ryan 1T](https://www.kcrscca.org/2020-rallycross-season-points/) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2021/01/2020rx__points.htm) | Not represented |
 | 2021 | [Reviewed](https://www.kcrscca.org/results/solo/2021/solochamp2021_points.htm) | [Reviewed](https://www.kcrscca.org/2021-rallycross-season-points/) | Unavailable | Not represented |
-| 2022 | [Reviewed](https://www.kcrscca.org/results/solo/2022/2022solochamppoints.htm) | [Points source: no verified OIO award](https://www.kcrscca.org/2022-rallycross-season-points/) | Not represented | Not represented |
-| 2023 | [Reviewed: no OIO awards recorded](https://www.kcrscca.org/results/solo/2023/2023ChampionshipPoints_points.htm) | [Reviewed](https://www.kcrscca.org/results/rallyx/2023/RallyCross_SeasonPoints.html) | Not represented | Not represented |
-| 2024 | [Reviewed: no OIO awards recorded](https://kcrscca.org/results/solo/2024/2024%20kcr%20solo%20championship__yep.htm) | [Provisional snapshot only](https://www.kcrscca.org/results/rallyx/2024/kcr_rallyx_championship_points.htm) | Unavailable | Not represented |
+| 2022 | [Reviewed](https://www.kcrscca.org/results/solo/2022/2022solochamppoints.htm) | [Points source: no verified OIO award](https://www.kcrscca.org/2022-rallycross-season-points/) | [Final season source unlocated](https://www.ksscca.org/rallycross-schedule-and-results/) | [Reviewed: no verified OIO season award](https://www.ksscca.org/wp-content/uploads/2023/01/solo2022__points.htm) |
+| 2023 | [Reviewed: no OIO awards recorded](https://www.kcrscca.org/results/solo/2023/2023ChampionshipPoints_points.htm) | [Reviewed](https://www.kcrscca.org/results/rallyx/2023/RallyCross_SeasonPoints.html) | [Final season source unlocated](https://www.ksscca.org/rallycross-schedule-and-results/) | [Final season source unlocated](https://www.ksscca.org/autocross-schedule-and-results/) |
+| 2024 | [Reviewed: no OIO awards recorded](https://kcrscca.org/results/solo/2024/2024%20kcr%20solo%20championship__yep.htm) | [Points snapshot: finality and award eligibility unconfirmed](https://www.kcrscca.org/results/rallyx/2024/kcr_rallyx_championship_points.htm) | [Final season source unlocated](https://www.ksscca.org/rallycross-schedule-and-results/) | [Final season source unlocated](https://www.ksscca.org/autocross-schedule-and-results/) |
 | 2025 | Not represented | [Reviewed](https://www.kcrscca.org/results/rallyx/2025/2025_kcr_rally_championship_yep.htm) | [Reviewed](https://www.ksscca.org/wp-content/uploads/2025/12/kansas-rallycross-championship-2025__points.htm) | Not represented |
 | 2026 | Awards unconfirmed | Awards unconfirmed | Awards unconfirmed | Awards unconfirmed |
 
