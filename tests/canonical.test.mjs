@@ -27,7 +27,7 @@ test('every public built page has one matching HTTPS canonical URL', () => {
 test('schedule preserves its current-year redirect and fallback link', () => {
   const html = readFileSync(join(root, 'schedule/index.html'), 'utf8');
   assert.match(html, new RegExp(`<a href="/${new Date().getFullYear()}/">Current year results</a>`));
-  const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+  const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).find(script => script.includes('window.location.replace'));
   assert.ok(script);
   let destination;
