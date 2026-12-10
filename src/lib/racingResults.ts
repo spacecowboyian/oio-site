@@ -136,6 +136,10 @@ function displayLabel(label: string) {
   return label.replace(/\bKCRSCCA\b/g, 'KC Region');
 }
 
+function isExcludedSeasonClass(series: string, classCode: string) {
+  return /autocross/i.test(series) && classCode.trim().toUpperCase() === 'RX';
+}
+
 function compareRegionAndPlace(a: { source: string; position: number }, b: { source: string; position: number }) {
   const region = (source: string) => new URL(source).hostname === 'www.kcrscca.org' ? 0 : 1;
   return region(a.source) - region(b.source) || a.position - b.position;
@@ -190,6 +194,7 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
 
   for (const series of currentStandings.series) {
     for (const standing of series.standings) {
+      if (isExcludedSeasonClass(series.name, standing.class)) continue;
       const reviewedPlaces = series.range_review.classes as Record<string, number | undefined>;
       const limit = reviewedPlaces[standing.class];
       if (!Object.hasOwn(members, standing.driver) || limit === undefined || standing.position < 1 || standing.position > limit) continue;
@@ -229,7 +234,8 @@ export function getCurrentSeasonStandings(year: string, activeYear = currentYear
 
 export function getYearResults(year: string, activeYear = currentYear) {
   const ownerPreviewAwards = review.owner_preview_awards
-    .filter(row => row.year === year && Object.hasOwn(members, row.driver))
+    .filter(row => row.year === year && Object.hasOwn(members, row.driver)
+      && !isExcludedSeasonClass(row.series, row.class))
     .map(row => {
       const season = data[row.series as Series].season_standings?.[year];
       if (!season || typeof season === 'string' || !season.source_url) {
@@ -243,20 +249,22 @@ export function getYearResults(year: string, activeYear = currentYear) {
     });
   const awards = (Object.keys(seriesNames) as Series[]).flatMap(series => {
     const season = data[series].season_standings?.[year] as Season | undefined;
-    return (reviewedAwards[series]?.[year] ?? []).map(([driver, classCode, marker]) => {
-      const position = Number.parseInt(marker, 10);
-      const standing = season?.oio_drivers?.find(row =>
-        row.driver === driver && row.class === classCode && row.position === position);
-      if (!standing || !season?.source_url || !Object.hasOwn(members, driver)) {
-        throw new Error(`Reviewed season result no longer matches archive: ${series}/${year}/${driver}`);
-      }
-      return {
-        driver, series: seriesNames[series], classCode: classCode.toUpperCase(),
-        classFullName: getClassFullName(classCode),
-        position, marker, trophy: marker.endsWith('T'), champion: position === 1,
-        image: members[driver], source: officialSource(season.source_url),
-      };
-    });
+    return (reviewedAwards[series]?.[year] ?? [])
+      .filter(([, classCode]) => !isExcludedSeasonClass(series, classCode))
+      .map(([driver, classCode, marker]) => {
+        const position = Number.parseInt(marker, 10);
+        const standing = season?.oio_drivers?.find(row =>
+          row.driver === driver && row.class === classCode && row.position === position);
+        if (!standing || !season?.source_url || !Object.hasOwn(members, driver)) {
+          throw new Error(`Reviewed season result no longer matches archive: ${series}/${year}/${driver}`);
+        }
+        return {
+          driver, series: seriesNames[series], classCode: classCode.toUpperCase(),
+          classFullName: getClassFullName(classCode),
+          position, marker, trophy: marker.endsWith('T'), champion: position === 1,
+          image: members[driver], source: officialSource(season.source_url),
+        };
+      });
   });
   const driverAwards = [...new Set(awards.map(award => award.driver))]
     .sort((a, b) => {

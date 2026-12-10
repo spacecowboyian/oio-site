@@ -218,7 +218,6 @@ test('2026 current standings are provisional, source-linked, grouped, and member
     ['Ian Jennings', 'Kansas Region RallyCross', 'MF', 1, true, 100],
     ['Ryan Redenbaugh', 'KC Region RallyCross', 'MR', 2, false, 430],
     ['Ryan Redenbaugh', 'Kansas Region RallyCross', 'MR', 1, false, 300],
-    ['Ryan Redenbaugh', 'Kansas Region Autocross', 'RX', 1, false, 100],
     ['Hudson Smith', 'KC Region RallyCross', 'NOVICE', 1, false, 400],
     ['Hudson Smith', 'Kansas Region RallyCross', 'N', 1, false, 200],
   ]);
@@ -227,7 +226,6 @@ test('2026 current standings are provisional, source-linked, grouped, and member
   assert.ok(current.drivers.every(driver => driver.image));
   assert.deepEqual([...new Set(rows.map(row => row.source))].sort(), [
     'https://www.kcrscca.org/results/rallyx/2026/RXFINAL26.html',
-    'https://www.ksscca.org/autocross-season-points/',
     'https://www.ksscca.org/rallycross-season-points/',
   ].sort());
   assert.ok(!rows.some(row =>
@@ -241,6 +239,37 @@ test('2026 current standings are provisional, source-linked, grouped, and member
   assert.equal(getCurrentSeasonStandings('2025', '2025'), undefined);
   assert.equal(getCurrentSeasonStandings('2026', '2027'), undefined);
   assert.deepEqual(getYearResults('2026', '2026').awards, []);
+});
+
+test('Autocross RX is excluded from season displays but retained in the archive and event finishes', () => {
+  const raw = currentStandings.series.find(series => series.name === 'Kansas Region Autocross')!;
+  assert.ok(raw.standings.some(row => row.driver === 'Ryan Redenbaugh' && row.class === 'RX'));
+  assert.ok(!getCurrentSeasonStandings('2026', '2026')!.drivers
+    .flatMap(driver => driver.standings).some(row => /Autocross/.test(row.series) && row.classCode === 'RX'));
+  const event = getYearResults('2026').events.find(row =>
+    row.series === 'Kansas Region Autocross' && row.date === '2026-06-27');
+  assert.ok(event?.results.some(row => row.driver === 'Ryan Redenbaugh' && row.classCode === 'RX' && row.position === 1));
+
+  const awards = review.season_awards.autocross['2022'];
+  const standings = archive.autocross.season_standings['2022'].oio_drivers;
+  const preview = review.owner_preview_awards;
+  const originalArchive = JSON.stringify(archive);
+  awards.push(['Ryan Redenbaugh', 'rx', '1T']);
+  standings.push({ ...standings[0], driver: 'Ryan Redenbaugh', class: 'rx', position: 1 });
+  preview.push({ ...preview[0], series: 'ksautocross', class: 'RX' });
+  try {
+    const results = getYearResults('2022');
+    assert.ok(!results.awards.some(row => row.classCode === 'RX'));
+    assert.ok(!results.driverAwards.flatMap(driver => driver.awards).some(row => row.classCode === 'RX'));
+    assert.equal(results.awards[0].driver, 'Ian Jennings');
+    assert.equal(results.awards[0].classCode, 'STX');
+    assert.ok(!getYearResults('2024').ownerPreviewAwards.some(row => row.classCode === 'RX'));
+  } finally {
+    awards.pop();
+    standings.pop();
+    preview.pop();
+  }
+  assert.equal(JSON.stringify(archive), originalArchive);
 });
 
 test('unreviewed classes and empty drivers are withheld before grouping', () => {
