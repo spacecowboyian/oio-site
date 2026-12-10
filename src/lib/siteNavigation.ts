@@ -1,7 +1,7 @@
 export const siteNavigation = [
   { label: 'Merch', path: 'merch/', gear: 2 },
   { label: 'Videos', path: 'videos', gear: 3 },
-  { label: 'Schedule', path: 'schedule', gear: 4 },
+  { label: 'Racing', path: 'schedule', gear: 4 },
   { label: 'Pitware', path: 'pitware/', gear: 5 },
   { label: 'Contact', path: 'contact', gear: 6 },
 ] as const;

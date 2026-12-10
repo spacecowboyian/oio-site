@@ -1,36 +1,352 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import racingResults from '../data/racing-results.json';
+import RacingClass from '../components/RacingClass.astro';
+import { currentYear, getCurrentSeasonStandings, getUpcomingEvents, getYearResults, placeWords, resultYears } from '../lib/racingResults';
 
 export function getStaticPaths() {
-  const years = new Set<number>([2026]);
-  for (const series of [racingResults.rallycross, racingResults.ksrallycross, racingResults.autocross]) {
-    for (const year of Object.keys(series)) {
-      if (/^\d{4}$/.test(year)) years.add(Number(year));
-    }
-  }
-  return [...years].map(year => ({ params: { year: String(year) } }));
+  return [...new Set([...resultYears, String(Number(currentYear) + 1)])]
+    .map(year => ({ params: { year } }));
 }
 
-const { year } = Astro.params;
+const year = Astro.params.year!;
+const { awards, driverAwards, ownerPreviewAwards, events, sources, withheldEvents } = getYearResults(year);
+const currentStandings = getCurrentSeasonStandings(year);
+const upcoming = getUpcomingEvents(year);
+const base = import.meta.env.BASE_URL;
+const regionGroups = <T extends { series: string }>(rows: T[]) =>
+  ['KC Region', 'Kansas Region'].map(region => ({
+    region, rows: rows.filter(row => row.series.startsWith(`${region} `)),
+  })).filter(group => group.rows.length > 0);
+const discipline = (series: string) => series.replace(/^(KC|Kansas) Region /, '').replace('RallyCross', 'Rallycross');
 ---
 
 <BaseLayout
-  title={`${year} Results Under Review - OIO Racing`}
-  description="OIO Racing season and event results are being reviewed."
+  title={`${year} Racing Results - OIO Racing`}
+  description={`${year} OIO Racing verified season standings and separate regional event results.`}
 >
-  <section class="py-16 md:py-20">
-    <div class="container mx-auto px-4">
-      <div class="max-w-3xl">
-        <p class="text-spark text-caption uppercase font-bold mb-4">OIO Racing / {year}</p>
-        <h1 class="text-h3 md:text-h2 font-bold mb-6">{year} results are being reviewed</h1>
-        <p class="text-h6 text-steel-light mb-8">
-          We're checking the season standings and event finishes before putting the results back up.
-        </p>
-        <a href={`${import.meta.env.BASE_URL}schedule`} class="text-spark font-bold hover:text-white transition">
-          Back to Schedule →
-        </a>
+  <div class="results-page">
+    <header>
+      <a href={`${base}${currentYear}/`} class="source-link" data-current-year-link>← Current year</a>
+      <p class="eyebrow">OIO Racing / {year}</p>
+      <h1>{year} racing results</h1>
+      <p class="intro">Season standings and event finishes, with a source for each.</p>
+      <nav aria-label="Results years" class="year-links" data-year-links data-base={base}>
+        {[...new Set([...resultYears, year])].map(linkYear => <a href={`${base}${linkYear}/`} aria-current={linkYear === year ? 'page' : undefined}>{linkYear}</a>)}
+      </nav>
+    </header>
+
+    {awards.length === 0 && ownerPreviewAwards.length === 0 && events.length === 0 && upcoming.length === 0 && (
+      <p class="current-empty">No verified season awards or past event results are available for this year yet. Unreviewed results remain unpublished.</p>
+    )}
+
+    {ownerPreviewAwards.length > 0 && (
+      <section aria-labelledby="owner-awards" class="results-section">
+        <p class="eyebrow">Preview · owner attestation</p>
+        <h2 id="owner-awards">Owner-confirmed season awards</h2>
+        <p class="muted">Ian confirms these second-place season awards. The official table linked below is an October 11 interim snapshot, not final standings. Final classifications and points remain unverified. <a class="source-link" href="https://github.com/spacecowboyian/oio-site/pull/53#issuecomment-7568987293">Owner attestation</a></p>
+        <div class="standings-grid">
+          {ownerPreviewAwards.map(award => (
+            <article class="award-card owner-preview-card">
+              <div class="driver-stage">
+                {award.image && <img src={`${base}${award.image}`} alt={`Illustration of ${award.driver}`} width="180" height="200" />}
+                <h3>{award.driver}</h3>
+              </div>
+              <div class="driver-body">
+                <div class="region-group">
+                  <h4>KC Region</h4>
+                  <ul class="card-entries"><li>
+                    <div class="class-heading"><strong>{discipline(award.series)} – </strong><RacingClass code={award.classCode} fullName={award.classFullName} /></div>
+                    <p class="result-place"><span class="placement"><span class="medal medal-2" aria-hidden="true"><span>2</span></span><span>Second place · owner-attested</span></span>
+                      <a class="standings-source" href={award.source} aria-label={`${award.series} interim October 11 standings`}>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                      </a>
+                    </p>
+                    <p class="muted">{award.class_note}</p>
+                  </li></ul>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {awards.length > 0 && (
+      <section aria-labelledby="season-awards" class="results-section">
+        <p class="eyebrow">The season</p>
+        <h2 id="season-awards">Season championships &amp; trophies</h2>
+        <p class="muted">Each driver appears once, with all verified season awards grouped beneath their name. Awards are checked against season standings only.</p>
+        <div class="awards">
+          {driverAwards.map(driver => (
+            <article class="award-card">
+              <div class="driver-stage">
+                {driver.image
+                  ? <img src={`${base}${driver.image}`} alt={`Illustration of ${driver.driver}`} width="180" height="200" />
+                  : <span class="no-photo" aria-label="No approved driver image">OIO Racing</span>}
+                <h3>{driver.driver}</h3>
+              </div>
+              <div class="driver-body">
+                {regionGroups(driver.awards).map(group => (
+                  <div class="region-group">
+                    <h4>{group.region}</h4>
+                    <ul class="card-entries">
+                      {group.rows.map(award => (
+                        <li>
+                          <div class="class-heading"><strong>{discipline(award.series)} – </strong><RacingClass code={award.classCode} fullName={award.classFullName} /></div>
+                          <p class="result-place">
+                            <span class="placement">
+                              {(award.position <= 3 || award.trophy) && <span class={`medal medal-${award.position <= 3 ? award.position : 'later'}`} aria-hidden="true"><span>{award.position}</span></span>}
+                              <span>{placeWords(award.position)} · {award.champion ? 'Season class champion' : 'Season trophy'}</span>
+                            </span>
+                            <a class="standings-source" href={award.source} aria-label={`${award.series} official season standings`}>
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                            </a>
+                          </p>
+                          {!award.trophy && <p class="muted">No season trophy marker published</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {upcoming.length > 0 && (
+      <section aria-labelledby="upcoming-events" class="results-section upcoming-events" data-upcoming-events>
+        <p class="eyebrow">Coming up</p>
+        <h2 id="upcoming-events">Upcoming events</h2>
+        <ul class="upcoming-list">
+          {upcoming.map(event => (
+            <li data-upcoming-date={event.date}>
+              <time datetime={event.date}>{event.date}</time>
+              <span><strong>{event.title}</strong> · {event.location}</span>
+              <span><a class="source-link" href={event.eventUrl}>Official event details &amp; registration →</a> · <a class="source-link" href={event.calendar}>Regional calendar</a></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {currentStandings && currentStandings.drivers.length > 0 && (
+      <section aria-labelledby="current-season-standings" class="results-section current-season-standings" data-current-season-standings>
+        <p class="eyebrow">Region-reported provisional standings · {currentStandings.asOf}</p>
+        <h2 id="current-season-standings">Current Season Standings</h2>
+        <p class="muted">{currentStandings.notice}</p>
+        <div class="standings-grid">
+          {currentStandings.drivers.map(driver => (
+            <article class="standing-card">
+              <div class="driver-stage">
+                {driver.image
+                  ? <img src={`${base}${driver.image}`} alt={`Illustration of ${driver.driver}`} width="180" height="200" />
+                  : <span class="no-photo" aria-label="No approved driver image">OIO Racing</span>}
+                <h3>{driver.driver}</h3>
+              </div>
+              <div class="driver-body">
+                {regionGroups(driver.standings).map(group => (
+                  <div class="region-group">
+                    <h4>{group.region}</h4>
+                    <ul class="card-entries">
+                      {group.rows.map(standing => (
+                        <li>
+                          <div class="class-heading"><strong>{discipline(standing.series)} – </strong><RacingClass code={standing.classCode} fullName={standing.classFullName} /></div>
+                          <p class="result-place">
+                            <span class="placement">
+                              {standing.position <= 3 && <span class={`medal medal-${standing.position}`} aria-hidden="true"><span>{standing.position}</span></span>}
+                              <span>{standing.tied ? 'Tied ' : ''}{placeWords(standing.position).toLowerCase()} · {standing.points} points</span>
+                            </span>
+                            <a class="standings-source" href={standing.source} aria-label={`${standing.series} official standings`}>
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6M19 5l-9 9"/><path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>
+                            </a>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  ))}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="muted">{currentStandings.withheldNote}</p>
+      </section>
+    )}
+
+    <section aria-labelledby="event-results" class="results-section past-event-results" data-year={year}>
+      <p class="eyebrow">Past results</p>
+      <h2 id="event-results">Past event results</h2>
+      {events.length === 0 && <p>No source-verified event results are available for this year yet.</p>}
+      <div class="event-list">
+        {events.map(event => (
+          <article class="event" data-event-date={event.date}>
+            <p class="eyebrow">{event.series} · <time datetime={event.date}>{event.date}</time></p>
+            <h3>{event.title}</h3>
+            <ul class="finish-list">
+              {event.results.map(result => (
+                <li>
+                  <strong>{result.driver}</strong>
+                  <RacingClass code={result.classCode} fullName={result.classFullName} />
+                  <span>{result.position === null ? result.finish : placeWords(result.position)}</span>
+                  {result.car && <span>{result.car}</span>}
+                </li>
+              ))}
+            </ul>
+            <a class="source-link" href={event.source}>Official event results →</a>
+          </article>
+        ))}
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section aria-labelledby="source-notes" class="results-section source-notes">
+      <h2 id="source-notes">Sources &amp; coverage</h2>
+      <p>Only verified OIO members are shown. Historical coverage is incomplete; unavailable standings are not reconstructed from individual events.</p>
+      {year === '2026' && <p>2026 event rows are based on source review from the official regional results pages. Kansas City schedule links are labeled FINAL, though the result-page template says “UNOFFICIAL RESULTS (INFORMATIONAL ONLY)”. Ian's March 22 finish is withheld pending reconciliation. Independent review is pending.</p>}
+      {withheldEvents > 0 && <p>{withheldEvents} archived {withheldEvents === 1 ? 'event awaits' : 'events await'} source verification. Unavailable or unreviewed results remain unpublished.</p>}
+      {sources.length === 0 && <p>No verified season awards are available for this year.</p>}
+      <ul>
+        {sources.map(source => (
+          <li>
+            <a class="source-link" href={source.source}>{source.series} standings</a>
+            {source.provisional && ' — October 11 snapshot through E7, not final standings. Owner-attested awards are shown separately for review.'}
+          </li>
+        ))}
+      </ul>
+      {!sources.some(source => source.series === 'Kansas Region RallyCross') && <p>No Kansas Region season awards have been verified for this year.</p>}
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .results-page { max-width: 70rem; margin: auto; padding: 3rem 1.25rem; }
+  h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; line-height: 1.1; margin: .75rem 0 1rem; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+  h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: .5rem; }
+  p { margin-bottom: .75rem; }
+  .eyebrow { color: var(--apex-spark); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 1rem; }
+  .intro, .muted, .source-notes { color: var(--apex-steel-light); }
+  .intro { font-size: 1.2rem; }
+  .source-link, .year-links a { color: var(--apex-spark); text-decoration: underline; text-underline-offset: .25em; }
+  a:hover { color: white; }
+  .results-section { margin-top: 3.5rem; }
+  .upcoming-list, .finish-list { list-style: none; padding: 0; margin: 0; }
+  .upcoming-list li { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; padding: 1rem 0; border-top: 1px solid var(--apex-steel-dark); }
+  .upcoming-list li > :last-child { grid-column: 2; }
+  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 3rem clamp(1.25rem, 2.5vw, 2rem); margin-top: 3rem; }
+  .standings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.25rem, 2.5vw, 2rem); margin: 3rem 0 1.5rem; }
+  .award-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
+  .standing-card { min-width: 0; background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); }
+  .driver-stage { display: flex; align-items: center; gap: .6rem; min-height: 5.5rem; padding-right: 1rem; border-bottom: 1px solid var(--apex-steel-dark); background: linear-gradient(180deg, var(--apex-surface) 0%, transparent 100%); }
+  .driver-stage img { flex: 0 0 6.5rem; align-self: flex-end; width: 6.5rem; max-width: 35%; height: 7.25rem; margin-top: -1.75rem; object-fit: contain; object-position: center bottom; }
+  .driver-stage h3 { min-width: 0; margin: .5rem 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+  .no-photo { flex: 0 0 6.5rem; max-width: 35%; padding: .5rem; color: var(--apex-steel-light); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+  .driver-body { padding: 0 1.4rem 1.5rem; }
+  .region-group { margin-top: 1rem; }
+  .region-group h4 { color: var(--apex-spark); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .card-entries { list-style: none; padding: 0; margin: .75rem 0 0; }
+  .card-entries li + li { margin-top: 1.25rem; }
+  .card-entries p { margin-bottom: .5rem; }
+  .class-heading { margin-bottom: .5rem; }
+  .result-place { display: flex; align-items: center; gap: .5rem; }
+  .placement { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: .5rem; overflow-wrap: anywhere; }
+  .medal { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; flex-shrink: 0; border-radius: var(--apex-radius-circle); color: var(--apex-black); font-weight: 700; line-height: 1; }
+  .medal-1 { background: var(--apex-spark); }
+  .medal-2 { background: var(--apex-steel-light); }
+  .medal-3 { background: var(--apex-rust); }
+  .medal-later { background: var(--apex-black); color: var(--apex-steel-light); }
+  .standings-source { display: inline-flex; flex-shrink: 0; color: white; border: 0; }
+  .standings-source svg { width: 1rem; height: 1rem; }
+  .standings-source:hover { color: var(--apex-spark); border: 0; }
+  .standings-source:focus-visible { outline: 2px solid var(--apex-spark); outline-offset: 3px; }
+  .current-empty { margin-top: 2rem; padding: 1.25rem; border-left: 4px solid var(--apex-spark); background: var(--apex-surface-2); }
+  .event { padding: 1.5rem 0; border-bottom: 1px solid var(--apex-steel-dark); }
+  .finish-list { margin: 1rem 0; }
+  .finish-list li { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: .65rem 0; border-top: 1px solid var(--apex-steel-dark); }
+  .finish-list li strong { min-width: 10rem; }
+  .finish-list li span { color: var(--apex-steel-light); }
+  .year-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+  .year-links [aria-current] { color: white; font-weight: 700; }
+  .source-notes li { margin: .75rem 0; }
+  @media (max-width: 540px) {
+    .driver-body { padding: 0 1.1rem 1.1rem; }
+    .standings-grid { grid-template-columns: minmax(0, 1fr); }
+    .upcoming-list li { grid-template-columns: 1fr; }
+    .upcoming-list li > :last-child { grid-column: 1; }
+    .finish-list li { gap: .35rem .7rem; }
+    .finish-list li strong { min-width: 100%; }
+  }
+  @media (min-width: 541px) and (max-width: 900px) {
+    .standings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  import { createYearChangeHandler } from '../lib/calendarYear';
+
+  const yearLinks = document.querySelector<HTMLElement>('[data-year-links]');
+  const base = yearLinks?.dataset.base ?? '/';
+  const sectionYear = document.querySelector<HTMLElement>('.past-event-results')?.dataset.year;
+  const localDate = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  };
+  const sortEvents = (activeYear: string) => {
+    const standings = document.querySelector<HTMLElement>('[data-current-season-standings]');
+    if (standings) standings.hidden = sectionYear !== activeYear;
+    const currentYearLink = document.querySelector<HTMLAnchorElement>('[data-current-year-link]');
+    if (currentYearLink) currentYearLink.href = `${base}${activeYear}/`;
+    if (yearLinks) {
+      const linkedYears = new Set([...yearLinks.querySelectorAll('a')].map(link => link.textContent?.trim()));
+      linkedYears.add(activeYear);
+      [...linkedYears]
+        .filter((year): year is string => Boolean(year))
+        .sort((a, b) => Number(b) - Number(a))
+        .forEach(linkYear => {
+          let link = [...yearLinks.querySelectorAll<HTMLAnchorElement>('a')]
+            .find(item => item.textContent?.trim() === linkYear);
+          if (!link) {
+            link = document.createElement('a');
+            yearLinks.append(link);
+          }
+          link.href = `${base}${linkYear}/`;
+          link.textContent = linkYear;
+          if (linkYear === sectionYear) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+          yearLinks.append(link);
+        });
+    }
+    document.querySelectorAll<HTMLElement>('.past-event-results').forEach(section => {
+      const list = section.querySelector('.event-list');
+      if (!list) return;
+      [...list.children]
+        .map((event, index) => ({ event, index }))
+        .sort((a, b) => {
+          const aDate = Date.parse((a.event as HTMLElement).dataset.eventDate ?? '');
+          const bDate = Date.parse((b.event as HTMLElement).dataset.eventDate ?? '');
+          if (Number.isNaN(aDate) || Number.isNaN(bDate)) {
+            return Number.isNaN(aDate) === Number.isNaN(bDate) ? a.index - b.index : Number.isNaN(aDate) ? 1 : -1;
+          }
+          const dateOrder = aDate - bDate;
+          return (section.dataset.year === activeYear ? -dateOrder : dateOrder) || a.index - b.index;
+        })
+        .forEach(({ event }) => list.append(event));
+    });
+  };
+  const updateEventOrder = createYearChangeHandler(sortEvents);
+  const updateUpcoming = () => {
+    const section = document.querySelector<HTMLElement>('[data-upcoming-events]');
+    if (!section) return;
+    const today = localDate();
+    const rows = [...section.querySelectorAll<HTMLElement>('[data-upcoming-date]')];
+    rows.forEach(row => { row.hidden = (row.dataset.upcomingDate ?? '') < today; });
+    section.hidden = !rows.some(row => !row.hidden);
+  };
+  updateEventOrder(String(new Date().getFullYear()));
+  updateUpcoming();
+  window.setInterval(() => {
+    updateEventOrder(String(new Date().getFullYear()));
+    updateUpcoming();
+  }, 60_000);
+</script>

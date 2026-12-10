@@ -433,7 +433,7 @@
         },
         {
           "event_number": 7,
-          "date": "2023-08-20",
+          "date": "2023-08-27",
           "title": "Event 07",
           "url": "https://www.kcrscca.org/results/solo/2023/2023autoxevent%207_fin.htm",
           "results": [
@@ -509,6 +509,20 @@
           "url": "https://www.kcrscca.org/results/solo/2023/2023autoxevent9_fin.htm",
           "notes": "Douglas Hitchcock competed but Ian Jennings NOT present - Hitchcock excluded per rules",
           "results": []
+        },
+        {
+          "event_number": "Halloweenie",
+          "date": "2023-11-05",
+          "title": "Halloweenie",
+          "url": "https://www.kcrscca.org/results/solo/2023/2023Halloweenie_fin.htm",
+          "results": [
+            {
+              "driver": "Ian Jennings",
+              "class": "HCS",
+              "car": "1972 Toyota Celica",
+              "position": 2
+            }
+          ]
         },
         {
           "event_number": 10,
@@ -6204,7 +6218,7 @@
           "date": "2026-03-22",
           "venue": "Ray Rocks Offroad Resort",
           "region": "Kansas City",
-          "source_url": "https://www.kcrscca.org/results/rallyx/2026/kcrx_event_1_fin.htm",
+          "source_url": "https://www.kcrscca.org/results/rallyx/2026/kcrx_event_1.html",
           "num_runs": 7,
           "notes": "Ian Jennings DNF on run 7 (did not take last run). Pronto official display shows Ian 1st with 318.321 (6 runs). DNF penalty = slowest MR run 7 time (Andrew Moll, 65.463s) + 10s = 75.463 added → corrected total 393.784, corrected position 7th. Modified Best Time of Day in official display belongs to Larry g Smith (370.630) after correction.",
           "oio_drivers": [
@@ -6295,7 +6309,7 @@
       ]
     },
     "season_standings": {
-      "source_notes": "KCRSCCA championship points pages. 'trophy' field = physical trophy awarded (T suffix on original standings). Years 2017, 2019, 2020, 2022 standings pages were not available.",
+      "source_notes": "KCRSCCA championship points pages. 'trophy' field = physical trophy awarded (T suffix on original standings). 2017 standings were not available.",
       "2025": {
         "source_url": "https://www.kcrscca.org/results/rallyx/2025/2025_kcr_rally_championship_yep.htm",
         "notes": "Year End standings. 8 events counted (E1-E3, E6-E10), 2 drops applied. E4/E5 not counted.",
@@ -6474,8 +6488,13 @@
         ]
       },
       "2022": {
-        "not_available": true,
-        "notes": "Championship standings page not found. Multiple URL patterns attempted, all 404."
+        "source_url": "https://www.kcrscca.org/2022-rallycross-season-points/",
+        "notes": "Posted December 15, 2022. Source review found no trophy markers for Ian's PF or Ryan's MR rows; eligibility remains unconfirmed.",
+        "oio_drivers": [
+          {"driver": "Ian Jennings", "class": "pf", "class_full": "Prepared Front Wheel Drive", "position": 2, "trophy": false, "total_points": 170},
+          {"driver": "Ian Jennings", "class": "pr", "class_full": "Prepared Rear Wheel Drive", "position": 6, "total_points": 70},
+          {"driver": "Ryan Redenbaugh", "class": "mr", "class_full": "Modified Rear Wheel Drive", "position": 4, "trophy": false, "total_points": 70, "notes": "Tied fourth."}
+        ]
       },
       "2021": {
         "source_url": "https://www.kcrscca.org/2021-rallycross-season-points/",
@@ -6532,12 +6551,22 @@
         ]
       },
       "2020": {
-        "not_available": true,
-        "notes": "Championship standings page not found. Multiple URL patterns attempted, all 404."
+        "source_url": "https://www.kcrscca.org/2020-rallycross-season-points/",
+        "notes": "Year-end standings updated December 8, 2020; seven scored events. Points shown after drops.",
+        "oio_drivers": [
+          {"driver": "Ian Jennings", "class": "pf", "class_full": "Prepared Front Wheel Drive", "position": 1, "trophy": true, "class_champion": true, "points_with_drops": 540},
+          {"driver": "Ryan Redenbaugh", "class": "mr", "class_full": "Modified Rear Wheel Drive", "position": 1, "trophy": true, "class_champion": true, "points_with_drops": 500}
+        ]
       },
       "2019": {
-        "not_available": true,
-        "notes": "Championship standings page not found. Multiple URL patterns attempted, all 404."
+        "source_url": "https://www.kcrscca.org/2019-rallycross-season-points/",
+        "notes": "Updated December 1, 2019, after the November 24 Turkey Jive. Ryan's row has seven scored events.",
+        "oio_drivers": [
+          {"driver": "Ryan Redenbaugh", "class": "mr", "class_full": "Modified Rear Wheel Drive", "position": 1, "trophy": true, "class_champion": true, "total_points": 530},
+          {"driver": "Ian Jennings", "class": "pf", "class_full": "Prepared Front Wheel Drive", "position": 2, "trophy": false},
+          {"driver": "Keegan Wilhelm", "class": "sf", "class_full": "Stock Front Wheel Drive", "position": 8},
+          {"driver": "Richard Thompson", "class": "ma", "class_full": "Modified All Wheel Drive", "position": 10}
+        ]
       },
       "2018": {
         "source_url": "https://www.kcrscca.org/results/rallyx/2018/2018-RallyCross-Standings.htm",
@@ -6610,6 +6639,41 @@
     }
   },
   "ksrallycross": {
+    "season_standings": {
+      "source_notes": "Final Kansas Region season points linked from the official RallyCross schedule/results archive; verified 2026-12-08. T is the source season trophy marker. These are season standings, not event trophies.",
+      "2018": {
+        "source_url": "https://www.ksscca.org/wp-content/uploads/2018/12/rallyx2018__pointsfinal.htm",
+        "oio_drivers": [
+          { "driver": "Ian Jennings", "class": "pf", "class_name": "Prepared Front Wheel Drive", "position": 2, "trophy": true, "total_points": 330 },
+          { "driver": "Ryan Redenbaugh", "class": "mr", "class_name": "Modified Rear Wheel Drive", "position": 1, "trophy": true, "total_points": 360 },
+          { "driver": "Richard Thompson", "class": "ma", "class_name": "Modified All Wheel Drive", "position": 1, "trophy": true, "total_points": 270 }
+        ]
+      },
+      "2019": {
+        "source_url": "https://www.ksscca.org/wp-content/uploads/2019/12/rallyx2019__pointsfinal.htm",
+        "oio_drivers": [
+          { "driver": "Ian Jennings", "class": "pf", "class_name": "Prepared Front Wheel Drive", "position": 3, "trophy": true, "total_points": 160 },
+          { "driver": "Ryan Redenbaugh", "class": "mr", "class_name": "Modified Rear Wheel Drive", "position": 3, "trophy": true, "total_points": 200 },
+          { "driver": "Richard Thompson", "class": "ma", "class_name": "Modified All Wheel Drive", "position": 4, "trophy": true, "total_points": 100 }
+        ]
+      },
+      "2020": {
+        "source_url": "https://www.ksscca.org/wp-content/uploads/2021/01/2020rx__points.htm",
+        "oio_drivers": [
+          { "driver": "Ian Jennings", "class": "pf", "class_name": "Prepared Front Wheel Drive", "position": 1, "trophy": true, "total_points": 360 },
+          { "driver": "Ryan Redenbaugh", "class": "mr", "class_name": "Modified Rear Wheel Drive", "position": 1, "trophy": true, "total_points": 340 },
+          { "driver": "Richard Thompson", "class": "ma", "class_name": "Modified All Wheel Drive", "position": 4, "trophy": true, "total_points": 100 }
+        ]
+      },
+      "2025": {
+        "source_url": "https://www.ksscca.org/wp-content/uploads/2025/12/kansas-rallycross-championship-2025__points.htm",
+        "oio_drivers": [
+          { "driver": "Richard Thompson", "class": "sr", "class_name": "Stock Rear Wheel Drive", "position": 1, "trophy": true, "total_points": 200 },
+          { "driver": "Ryan Redenbaugh", "class": "mf", "class_name": "Modified Front Wheel Drive", "position": 1, "trophy": true, "total_points": 350 },
+          { "driver": "Ian Jennings", "class": "mr", "class_name": "Modified Rear Wheel Drive", "position": 1, "trophy": true, "total_points": 200 }
+        ]
+      }
+    },
     "2018": {
       "events": [
         {
@@ -6617,7 +6681,7 @@
           "event_number": 1,
           "date": "2018-03-25",
           "region": "Kansas",
-          "source_url": "http://www.ksscca.org/wp-content/uploads/2018/04/genesis_fin.htm",
+          "source_url": "https://www.ksscca.org/wp-content/uploads/2018/03/genesis_fin.htm",
           "num_runs": 10,
           "oio_drivers": [
             {
@@ -6757,7 +6821,7 @@
           "event_number": 2,
           "date": "2018-04-29",
           "region": "Kansas",
-          "source_url": "http://www.ksscca.org/wp-content/uploads/2018/05/deux_fin.htm",
+          "source_url": "https://www.ksscca.org/wp-content/uploads/2018/04/deux_fin.htm",
           "num_runs": 10,
           "oio_drivers": [
             {
@@ -9110,7 +9174,7 @@
           "event_number": 4,
           "date": "2025-11-08",
           "region": "Kansas",
-          "source_url": "http://www.ksscca.org/wp-content/uploads/2025/11/ksrx-november-2025_fin.htm",
+          "source_url": "https://www.ksscca.org/wp-content/uploads/2025/12/ksrx-november-2025_fin.htm",
           "num_runs": 6,
           "oio_drivers": [
             {

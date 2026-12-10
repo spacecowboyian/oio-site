@@ -1,0 +1,31 @@
+---
+import { displayClassCode } from '../lib/racingResults';
+
+interface Props {
+  code: string;
+  fullName?: string;
+}
+
+const { code, fullName } = Astro.props;
+const displayCode = displayClassCode(code);
+---
+
+{fullName ? (
+  <details class="class-definition">
+    <summary aria-label={`${displayCode}: ${fullName}`}>
+      <abbr title={fullName}>{displayCode}</abbr>
+      <span class="class-tooltip" role="tooltip">{fullName}</span>
+    </summary>
+  </details>
+) : (
+  <span>{displayCode}</span>
+)}
+
+<style>
+  .class-definition { position: relative; display: inline-block; }
+  summary { display: inline; cursor: help; list-style: none; text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  summary::-webkit-details-marker { display: none; }
+  .class-tooltip { position: absolute; z-index: 20; bottom: calc(100% + .5rem); left: 0; width: max-content; max-width: min(18rem, calc(100vw - 2rem)); padding: .5rem .65rem; border: 1px solid var(--apex-steel-dark); background: var(--apex-surface); color: white; font-size: .8rem; font-weight: 400; line-height: 1.35; white-space: normal; visibility: hidden; opacity: 0; pointer-events: none; }
+  .class-definition:hover .class-tooltip, .class-definition:focus-within .class-tooltip, .class-definition[open] .class-tooltip { visibility: visible; opacity: 1; }
+  summary:focus-visible { outline: 2px solid var(--apex-spark); outline-offset: 3px; }
+</style>

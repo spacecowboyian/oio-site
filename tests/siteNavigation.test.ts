@@ -92,7 +92,7 @@ test('primary destinations share the apparel-first order on every header', () =>
   assert.deepEqual(siteNavigation.map(({ label }) => label), [
     'Merch',
     'Videos',
-    'Schedule',
+    'Racing',
     'Pitware',
     'Contact',
   ]);
@@ -105,7 +105,7 @@ test('primary destinations share the apparel-first order on every header', () =>
   assert.deepEqual(hrefs, [
     ['Merch', '/preview/merch/'],
     ['Videos', '/preview/videos'],
-    ['Schedule', '/preview/schedule'],
+    ['Racing', '/preview/schedule'],
     ['Pitware', '/preview/pitware/'],
     ['Contact', '/preview/contact'],
   ]);
@@ -136,7 +136,8 @@ test('each route lights its numbered gear and Sponsors is absent', () => {
     assert.doesNotMatch(header, /Sponsors|sponsors/);
   });
   assert.match(renderSiteHeader('/', '/pitware/oio-shop-shelf/'), /<circle data-gear="5" class="is-active" cx="50" cy="8"/);
-  assert.match(renderSiteHeader('/', '/2024/'), /data-gear="4" aria-current="location">Schedule/);
+  assert.match(renderSiteHeader('/', '/schedule/'), /href="\/schedule" data-gear="4" aria-current="location">Racing/);
+  assert.match(renderSiteHeader('/', '/2024/'), /data-gear="4" aria-current="location">Racing/);
   assert.match(renderSiteHeader('/', '/2024/'), /<circle data-gear="4" class="is-active"/);
 });
 

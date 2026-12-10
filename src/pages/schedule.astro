@@ -1,20 +1,22 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { currentYear } from '../lib/racingResults';
+const base = import.meta.env.BASE_URL;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
-
-<BaseLayout
-  title="Schedule & Results - OIO Racing"
-  description="OIO Racing schedule and results are being reviewed."
->
-  <section class="py-16 md:py-20">
-    <div class="container mx-auto px-4">
-      <div class="max-w-3xl">
-        <p class="text-spark text-caption uppercase font-bold mb-4">OIO Racing / Schedule</p>
-        <h1 class="text-h3 md:text-h2 font-bold mb-6">Results are being reviewed</h1>
-        <p class="text-h6 text-steel-light">
-          We're checking the season standings and event finishes before putting the results back up. Check back soon.
-        </p>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Racing - OIO Racing</title>
+    <link rel="canonical" href={canonicalUrl} />
+  </head>
+  <body>
+    <script define:vars={{ base }}>
+      window.location.replace(`${base}${new Date().getFullYear()}/`);
+    </script>
+    <main>
+      <a href={`${base}${currentYear}/`}>Current year results</a>
+    </main>
+  </body>
+</html>
