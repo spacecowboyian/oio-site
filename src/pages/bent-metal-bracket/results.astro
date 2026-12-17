@@ -97,6 +97,10 @@ const matchups = [
       if (!response.ok) throw new Error('Results feed unavailable');
       const rows = parseCsv(await response.text());
       if (rows[0]?.[0] !== 'Contender' || rows[0]?.[1] !== 'Votes' || rows.length < 17) throw new Error('Unexpected results format');
+      const expected = Array.from(document.querySelectorAll<HTMLElement>('.contender__label span'), label => label.textContent?.trim());
+      if (rows.slice(1, 17).some((row, index) => row[0]?.trim() !== `${String(Math.floor(index / 2) + 1).padStart(2, '0')} · ${expected[index]}`)) {
+        throw new Error('Results do not match the published matchups');
+      }
       const counts = rows.slice(1, 17).map(row => Number(row[1]));
       if (counts.some(count => !Number.isInteger(count) || count < 0)) throw new Error('Invalid vote count');
       document.querySelectorAll<HTMLElement>('[data-matchup]').forEach((card, matchIndex) => {
