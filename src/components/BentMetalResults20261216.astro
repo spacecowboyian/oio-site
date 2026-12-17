@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FontAwesomeExternalLinkIcon from './FontAwesomeExternalLinkIcon.astro';
 
 const ballotUrl = 'https://forms.gle/rGN586WQizkobBWy7';
 const videoUrl = 'https://youtu.be/d06mNoj2GlY';
@@ -27,8 +28,8 @@ const matchups = [
             <p class="results__intro">Eight matchups. Sixteen questionable cars. Your votes decide which ones move on.</p>
           </div>
           <div class="results__actions">
-            <a class="results__vote" href={ballotUrl}>Cast your votes <span aria-hidden="true">↗</span></a>
-            <a class="results__watch" href={videoUrl}>Watch the matchups <span aria-hidden="true">↗</span></a>
+            <a class="results__vote" href={ballotUrl}>Cast your votes <FontAwesomeExternalLinkIcon /></a>
+            <a class="results__watch" href={videoUrl}>Watch the matchups <FontAwesomeExternalLinkIcon /></a>
           </div>
         </div>
         <div class="results__key" aria-label="Chart key">
