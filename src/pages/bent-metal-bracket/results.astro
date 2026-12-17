@@ -23,7 +23,7 @@ const matchups = [
         <p class="results__eyebrow">OIO Racing / Bent Metal Bracket</p>
         <div class="results__title-row">
           <div>
-            <h1>Salt-Scarred 16 <span>results</span></h1>
+            <h1 class="results__stack"><span>Salt-Scarred</span><span>16 Results</span></h1>
             <p class="results__intro">Eight matchups. Sixteen questionable cars. Your votes decide which ones move on.</p>
           </div>
           <div class="results__actions">
@@ -64,6 +64,19 @@ const matchups = [
   const root = document.querySelector<HTMLElement>('.results');
   const status = document.querySelector<HTMLElement>('#results-status');
   const refresh = document.querySelector<HTMLButtonElement>('#results-refresh');
+  let loading = false;
+
+  function balanceHeading() {
+    const heading = document.querySelector<HTMLElement>('.results__stack');
+    if (!heading) return;
+    const lines = [...heading.querySelectorAll<HTMLElement>('span')];
+    const base = parseFloat(getComputedStyle(heading).fontSize);
+    lines.forEach(line => { line.style.fontSize = `${base}px`; });
+    const widths = lines.map(line => line.getBoundingClientRect().width);
+    const available = heading.getBoundingClientRect().width - 2;
+    const target = Math.min(Math.max(...widths), Math.min(...widths) * 1.22, available);
+    lines.forEach((line, index) => { line.style.fontSize = `${(base * target / widths[index]).toFixed(2)}px`; });
+  }
 
   function parseCsv(csv: string): string[][] {
     const rows: string[][] = [];
@@ -89,7 +102,8 @@ const matchups = [
   }
 
   async function loadResults() {
-    if (!root || !status || !refresh) return;
+    if (!root || !status || !refresh || loading) return;
+    loading = true;
     refresh.disabled = true;
     status.textContent = 'Updating votes…';
     try {
@@ -121,11 +135,18 @@ const matchups = [
     } catch {
       status.textContent = 'Results are temporarily unavailable. Please refresh in a moment.';
     } finally {
+      loading = false;
       refresh.disabled = false;
     }
   }
 
   refresh?.addEventListener('click', loadResults);
+  balanceHeading();
+  let balanceFrame: number;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(balanceFrame);
+    balanceFrame = requestAnimationFrame(balanceHeading);
+  });
   loadResults();
   window.setInterval(loadResults, 60_000);
 </script>
@@ -135,8 +156,10 @@ const matchups = [
   .results__inner { max-width: 1380px; margin: 0 auto; padding: clamp(24px, 5vw, 72px) 24px 100px; }
   .results__eyebrow { color: var(--apex-spark); font: 700 13px var(--apex-font-mono); letter-spacing: .09em; text-transform: uppercase; margin-bottom: 16px; }
   .results__title-row { display: flex; justify-content: space-between; align-items: end; gap: 30px; }
-  h1 { font-size: clamp(42px, 6vw, 86px); line-height: .98; max-width: 900px; }
-  h1 span { color: var(--apex-spark); }
+  h1 { font-size: clamp(42px, 6vw, 86px); line-height: var(--apex-heading-leading); letter-spacing: var(--apex-heading-tracking); max-width: min(100%, 850px); text-transform: uppercase; }
+  h1 span { display: block; width: max-content; white-space: nowrap; }
+  h1 span:first-child { color: var(--apex-white); }
+  h1 span:last-child { color: var(--apex-spark); }
   .results__intro { font-size: clamp(17px, 2vw, 22px); color: var(--apex-steel-light); max-width: 650px; margin-top: 18px; }
   .results__actions { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
   .results__actions a { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 13px 17px; font-size: 15px; font-weight: 800; text-transform: uppercase; text-decoration: none; }
@@ -165,6 +188,7 @@ const matchups = [
   .contender[data-position="leading"] .contender__bar { background: var(--apex-spark); border: 0; }
   .contender[data-position="tied"] .contender__bar { background: var(--apex-steel); }
   .results__note { color: var(--apex-steel-light); font-size: 13px; margin-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { .contender__bar { transition: none; } }
   @media (max-width: 850px) { .results__title-row { align-items: stretch; flex-direction: column; } .results__actions { flex-direction: row; flex-wrap: wrap; } .results__grid { grid-template-columns: 1fr; } .results__status { margin-left: 0; } }
   @media (max-width: 520px) { .results__actions a { width: 100%; } .results__key { gap: 12px 18px; } .matchup { padding: 20px; } }
 </style>
