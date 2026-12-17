@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const ballotUrl = 'https://forms.gle/rGN586WQizkobBWy7';
+const videoUrl = 'https://youtu.be/d06mNoj2GlY';
+const resultsCsv = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQlQ6XHupkiQdDqZqSOd46AQ5XcK0GVJwpAfeZEBKOm9aVeYk87vnHw-6vJfbvXVKsyILI3IOmbZJNi/pub?gid=29010016&single=true&output=csv';
+const matchups = [
+  ['Smart GSX-R Swap', 'HHR SS Panel'],
+  ['Celica All-Trac', 'Mustang GT'],
+  ['PT Cruiser GT', 'Porsche 944S'],
+  ['Neon SRT-4', 'Cobalt SS'],
+  ['MR2 SC Shell', '1987 MR2'],
+  ['Ion Red Line', '500C Abarth'],
+  ['Prelude Si', 'GTI VR6'],
+  ['Miata NB', 'Camaro Z/28'],
+];
+---
+
+<BaseLayout title="Bent Metal Bracket Results — OIO Racing" description="See the live vote in every Salt-Scarred 16 matchup.">
+  <section class="results" data-results-csv={resultsCsv}>
+    <div class="results__inner">
+      <header class="results__header">
+        <p class="results__eyebrow">OIO Racing / Bent Metal Bracket</p>
+        <div class="results__title-row">
+          <div>
+            <h1>Salt-Scarred 16 <span>results</span></h1>
+            <p class="results__intro">Eight matchups. Sixteen questionable cars. Your votes decide which ones move on.</p>
+          </div>
+          <div class="results__actions">
+            <a class="results__vote" href={ballotUrl}>Cast your votes <span aria-hidden="true">↗</span></a>
+            <a class="results__watch" href={videoUrl}>Watch the matchups <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="results__key" aria-label="Chart key">
+          <span><i class="key-leading" aria-hidden="true"></i> Leading</span>
+          <span><i class="key-trailing" aria-hidden="true"></i> Trailing</span>
+          <span class="results__status" id="results-status" role="status" aria-live="polite">Loading votes…</span>
+          <button id="results-refresh" type="button">Refresh results ↻</button>
+        </div>
+      </header>
+
+      <div class="results__grid">
+        {matchups.map(([first, second], index) => (
+          <article class="matchup" data-matchup={index} aria-labelledby={`matchup-${index + 1}`}>
+            <div class="matchup__heading">
+              <h2 id={`matchup-${index + 1}`}>Matchup {String(index + 1).padStart(2, '0')}</h2>
+              <span class="matchup__total" data-total>— votes</span>
+            </div>
+            {[first, second].map((name, side) => (
+              <div class="contender" data-side={side}>
+                <div class="contender__label"><span>{name}</span><strong data-count>—</strong></div>
+                <div class="contender__track"><div class="contender__bar" data-bar></div></div>
+              </div>
+            ))}
+          </article>
+        ))}
+      </div>
+      <p class="results__note">Vote totals come from the published ballot summary. New votes may take a few minutes to appear.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.results');
+  const status = document.querySelector<HTMLElement>('#results-status');
+  const refresh = document.querySelector<HTMLButtonElement>('#results-refresh');
+
+  function parseCsv(csv: string): string[][] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let cell = '';
+    let quoted = false;
+    for (let i = 0; i < csv.length; i++) {
+      const char = csv[i];
+      if (char === '"') {
+        if (quoted && csv[i + 1] === '"') { cell += '"'; i++; }
+        else quoted = !quoted;
+      } else if (char === ',' && !quoted) {
+        row.push(cell); cell = '';
+      } else if ((char === '\n' || char === '\r') && !quoted) {
+        if (char === '\r' && csv[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some(value => value !== '')) rows.push(row);
+        row = [];
+      } else cell += char;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  async function loadResults() {
+    if (!root || !status || !refresh) return;
+    refresh.disabled = true;
+    status.textContent = 'Updating votes…';
+    try {
+      const response = await fetch(root.dataset.resultsCsv!, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Results feed unavailable');
+      const rows = parseCsv(await response.text());
+      if (rows[0]?.[0] !== 'Contender' || rows[0]?.[1] !== 'Votes' || rows.length < 17) throw new Error('Unexpected results format');
+      const counts = rows.slice(1, 17).map(row => Number(row[1]));
+      if (counts.some(count => !Number.isInteger(count) || count < 0)) throw new Error('Invalid vote count');
+      document.querySelectorAll<HTMLElement>('[data-matchup]').forEach((card, matchIndex) => {
+        const pair = counts.slice(matchIndex * 2, matchIndex * 2 + 2);
+        const total = pair[0] + pair[1];
+        const top = Math.max(...pair, 1);
+        card.querySelector<HTMLElement>('[data-total]')!.textContent = `${total} ${total === 1 ? 'vote' : 'votes'}`;
+        card.querySelectorAll<HTMLElement>('.contender').forEach((contender, side) => {
+          const count = pair[side];
+          contender.dataset.position = pair[0] === pair[1] ? 'tied' : count > pair[1 - side] ? 'leading' : 'trailing';
+          contender.querySelector<HTMLElement>('[data-count]')!.textContent = String(count);
+          const bar = contender.querySelector<HTMLElement>('[data-bar]')!;
+          bar.style.width = `${count / top * 100}%`;
+          bar.setAttribute('aria-label', `${count} ${count === 1 ? 'vote' : 'votes'} of ${total}`);
+        });
+      });
+      status.textContent = `Updated ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())}`;
+    } catch {
+      status.textContent = 'Results are temporarily unavailable. Please refresh in a moment.';
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+
+  refresh?.addEventListener('click', loadResults);
+  loadResults();
+  window.setInterval(loadResults, 60_000);
+</script>
+
+<style>
+  .results { background: var(--apex-surface); min-height: 70vh; }
+  .results__inner { max-width: 1380px; margin: 0 auto; padding: clamp(24px, 5vw, 72px) 24px 100px; }
+  .results__eyebrow { color: var(--apex-spark); font: 700 13px var(--apex-font-mono); letter-spacing: .09em; text-transform: uppercase; margin-bottom: 16px; }
+  .results__title-row { display: flex; justify-content: space-between; align-items: end; gap: 30px; }
+  h1 { font-size: clamp(42px, 6vw, 86px); line-height: .98; max-width: 900px; }
+  h1 span { color: var(--apex-spark); }
+  .results__intro { font-size: clamp(17px, 2vw, 22px); color: var(--apex-steel-light); max-width: 650px; margin-top: 18px; }
+  .results__actions { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+  .results__actions a { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 13px 17px; font-size: 15px; font-weight: 800; text-transform: uppercase; text-decoration: none; }
+  .results__vote { background: var(--apex-spark); color: var(--apex-black); }
+  .results__watch { border: 1px solid var(--apex-steel-light); color: var(--apex-white); }
+  .results__actions a:hover { filter: brightness(1.14); }
+  .results__key { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; border-block: 1px solid var(--apex-steel-dark); padding: 18px 0; margin: 36px 0 26px; color: var(--apex-steel-light); font-size: 13px; font-weight: 700; text-transform: uppercase; }
+  .results__key span:not(.results__status) { display: inline-flex; align-items: center; gap: 8px; }
+  .results__key i { display: inline-block; width: 18px; height: 12px; }
+  .key-leading { background: var(--apex-spark); }
+  .key-trailing { background: var(--apex-black); border: 1px solid var(--apex-steel-light); }
+  .results__status { margin-left: auto; text-transform: none; font-weight: 400; }
+  #results-refresh { border: 0; padding: 0; background: none; color: var(--apex-white); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 700; }
+  #results-refresh:disabled { opacity: .55; cursor: wait; }
+  .results__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .matchup { background: var(--apex-surface-2); border: 1px solid var(--apex-steel-dark); padding: clamp(19px, 2.4vw, 32px); }
+  .matchup__heading { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--apex-steel-dark); padding-bottom: 15px; margin-bottom: 23px; }
+  h2 { font-size: clamp(21px, 2vw, 30px); }
+  .matchup__total { color: var(--apex-steel-light); font: 600 12px var(--apex-font-mono); text-transform: uppercase; white-space: nowrap; }
+  .contender + .contender { margin-top: 24px; }
+  .contender__label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; font-size: clamp(16px, 1.7vw, 22px); font-weight: 750; text-transform: uppercase; }
+  .contender__label strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+  .contender[data-position="leading"] .contender__label strong { color: var(--apex-spark); }
+  .contender__track { height: 24px; border: 1px solid var(--apex-steel-dark); background: var(--apex-surface); overflow: hidden; }
+  .contender__bar { height: 100%; width: 0; background: var(--apex-black); border-right: 1px solid var(--apex-steel-light); transition: width 450ms ease; }
+  .contender[data-position="leading"] .contender__bar { background: var(--apex-spark); border: 0; }
+  .contender[data-position="tied"] .contender__bar { background: var(--apex-steel); }
+  .results__note { color: var(--apex-steel-light); font-size: 13px; margin-top: 24px; }
+  @media (max-width: 850px) { .results__title-row { align-items: stretch; flex-direction: column; } .results__actions { flex-direction: row; flex-wrap: wrap; } .results__grid { grid-template-columns: 1fr; } .results__status { margin-left: 0; } }
+  @media (max-width: 520px) { .results__actions a { width: 100%; } .results__key { gap: 12px 18px; } .matchup { padding: 20px; } }
+</style>
