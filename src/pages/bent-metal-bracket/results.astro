@@ -76,6 +76,10 @@ const matchups = [
     const available = heading.getBoundingClientRect().width - 2;
     const target = Math.min(Math.max(...widths), Math.min(...widths) * 1.22, available);
     lines.forEach((line, index) => { line.style.fontSize = `${(base * target / widths[index]).toFixed(2)}px`; });
+    lines.forEach(line => {
+      const current = line.getBoundingClientRect().width;
+      line.style.fontSize = `${(parseFloat(line.style.fontSize) * target / current).toFixed(2)}px`;
+    });
   }
 
   function parseCsv(csv: string): string[][] {
@@ -115,8 +119,10 @@ const matchups = [
       if (rows.slice(1, 17).some((row, index) => row[0]?.trim() !== `${String(Math.floor(index / 2) + 1).padStart(2, '0')} · ${expected[index]}`)) {
         throw new Error('Results do not match the published matchups');
       }
-      const counts = rows.slice(1, 17).map(row => Number(row[1]));
-      if (counts.some(count => !Number.isInteger(count) || count < 0)) throw new Error('Invalid vote count');
+      const voteCells = rows.slice(1, 17).map(row => row[1]?.trim() ?? '');
+      if (voteCells.some(cell => !/^\d+$/.test(cell))) throw new Error('Invalid vote count');
+      const counts = voteCells.map(Number);
+      if (counts.some(count => !Number.isSafeInteger(count))) throw new Error('Invalid vote count');
       document.querySelectorAll<HTMLElement>('[data-matchup]').forEach((card, matchIndex) => {
         const pair = counts.slice(matchIndex * 2, matchIndex * 2 + 2);
         const total = pair[0] + pair[1];
@@ -156,7 +162,7 @@ const matchups = [
   .results__inner { max-width: 1380px; margin: 0 auto; padding: clamp(24px, 5vw, 72px) 24px 100px; }
   .results__eyebrow { color: var(--apex-spark); font: 700 13px var(--apex-font-mono); letter-spacing: .09em; text-transform: uppercase; margin-bottom: 16px; }
   .results__title-row { display: flex; justify-content: space-between; align-items: end; gap: 30px; }
-  h1 { font-size: clamp(42px, 6vw, 86px); line-height: var(--apex-heading-leading); letter-spacing: var(--apex-heading-tracking); max-width: min(100%, 850px); text-transform: uppercase; }
+  h1 { font-size: clamp(42px, 6vw, 86px); font-weight: var(--apex-heading-weight); line-height: var(--apex-heading-leading); letter-spacing: var(--apex-heading-tracking); max-width: min(100%, 850px); text-transform: uppercase; }
   h1 span { display: block; width: max-content; white-space: nowrap; }
   h1 span:first-child { color: var(--apex-white); }
   h1 span:last-child { color: var(--apex-spark); }
